@@ -252,3 +252,143 @@ function removerPartidasDoUsuario(username) {
     }
   }));
 }
+
+const LOGIN_HISTORY_KEY = 'letrix_login_history';
+
+/**
+ * Registra localmente quando um usuário faz login (para visibilidade no painel da profissional).
+ * @param {string} username - Nome do usuário
+ */
+function registrarLoginUsuario(username) {
+  const cleanName = typeof username === 'string' ? username.trim() : '';
+  if (!cleanName) return;
+
+  try {
+    const raw = localStorage.getItem(LOGIN_HISTORY_KEY);
+    const history = raw ? JSON.parse(raw) : {};
+    const prev = history[cleanName] || { name: cleanName, loginCount: 0, lastLogin: null };
+    history[cleanName] = {
+      name: cleanName,
+      loginCount: (Number(prev.loginCount) || 0) + 1,
+      lastLogin: Date.now()
+    };
+    localStorage.setItem(LOGIN_HISTORY_KEY, JSON.stringify(history));
+  } catch (e) {
+    console.warn('Não foi possível registrar histórico de login:', e);
+  }
+}
+
+/**
+ * Consolida todos os usuários registrados, logins e partidas para o painel da profissional.
+ * @returns {Promise<Array<object>>} Lista consolidada ordenada pela atividade mais recente
+ */
+async function obterRegistrosConsolidados() {
+  const [usuariosDB, partidasDB] = await Promise.all([
+    obterUsuarios().catch(() => []),
+    obterPartidas().catch(() => [])
+  ]);
+
+  let usuariosLS = [];
+  let loginHistory = {};
+  let currentUser = null;
+
+  try { usuariosLS = JSON.parse(localStorage.getItem('letrix_users') || '[]'); } catch (e) {}
+  try { loginHistory = JSON.parse(localStorage.getItem(LOGIN_HISTORY_KEY) || '{}'); } catch (e) {}
+  try { currentUser = localStorage.getItem('letrix_user') || null; } catch (e) {}
+
+  const map = new Map();
+
+  function ensureUser(name) {
+    const clean = typeof name === 'string' ? name.trim() : '';
+    if (!clean) return null;
+    if (!map.has(clean)) {
+      map.set(clean, {
+        name: clean,
+        age: null,
+        escolaridade: null,
+        handedness: null,
+        responsavel: null,
+        contact: null,
+        email: null,
+        created: null,
+        hasFullProfile: false,
+        lastLogin: null,
+        loginCount: 0,
+        partidas: [],
+        matchesCount: 0,
+        lastMatchAt: null,
+        lastActivity: 0
+      });
+    }
+    return map.get(clean);
+  }
+
+  function mergeProfile(profile) {
+    if (!profile || !profile.name) return;
+    const entry = ensureUser(profile.name);
+    if (!entry) return;
+    entry.hasFullProfile = true;
+    if (profile.age && !entry.age) entry.age = profile.age;
+    if (profile.escolaridade && !entry.escolaridade) entry.escolaridade = profile.escolaridade;
+    if (profile.handedness && !entry.handedness) entry.handedness = profile.handedness;
+    if (profile.responsavel && !entry.responsavel) entry.responsavel = profile.responsavel;
+    if (profile.contact && !entry.contact) entry.contact = profile.contact;
+    if (profile.email && !entry.email) entry.email = profile.email;
+    if (profile.created) {
+      entry.created = entry.created ? Math.min(entry.created, Number(profile.created)) : Number(profile.created);
+    }
+  }
+
+  usuariosLS.forEach(mergeProfile);
+  usuariosDB.forEach(mergeProfile);
+
+  Object.keys(loginHistory).forEach((key) => {
+    const info = loginHistory[key];
+    const entry = ensureUser((info && info.name) || key);
+    if (!entry || !info) return;
+    entry.loginCount = Math.max(entry.loginCount, Number(info.loginCount) || 0);
+    if (info.lastLogin) {
+      entry.lastLogin = Math.max(entry.lastLogin || 0, Number(info.lastLogin));
+    }
+  });
+
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith('letrix_stats_')) {
+        ensureUser(k.slice('letrix_stats_'.length));
+      }
+    }
+  } catch (e) {}
+
+  if (currentUser) {
+    ensureUser(currentUser);
+  }
+
+  partidasDB.forEach((p) => {
+    if (!p || !p.user) return;
+    const entry = ensureUser(p.user);
+    if (!entry) return;
+    entry.partidas.push(p);
+    entry.matchesCount = entry.partidas.length;
+    if (p.timestamp) {
+      entry.lastMatchAt = Math.max(entry.lastMatchAt || 0, Number(p.timestamp));
+    }
+  });
+
+  const lista = Array.from(map.values());
+  lista.forEach((entry) => {
+    entry.lastActivity = Math.max(
+      entry.lastMatchAt || 0,
+      entry.lastLogin || 0,
+      entry.created || 0
+    );
+  });
+
+  lista.sort((a, b) => {
+    if (b.lastActivity !== a.lastActivity) return b.lastActivity - a.lastActivity;
+    return a.name.localeCompare(b.name, 'pt-BR');
+  });
+
+  return lista;
+}

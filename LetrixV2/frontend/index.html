@@ -221,6 +221,9 @@
       const user = { name, age: age || null, escolaridade: school || null, handedness: handed || null, responsavel: resp || null, contact: contact || null, email: email || null, created: new Date().getTime() };
       users.push(user);
       saveUsers(users);
+      if (typeof registrarLoginUsuario === 'function') {
+        registrarLoginUsuario(name);
+      }
       // Try to persist profile in IndexedDB (if available) before navigating
       if (typeof salvarUsuario === 'function') {
         salvarUsuario(user).then(id => {
