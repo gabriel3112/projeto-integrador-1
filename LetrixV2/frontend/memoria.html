@@ -47,6 +47,15 @@
     <div class="lives" id="lives-display"></div>
   </div>
 
+  <!-- Seleção de Fases (Níveis de Dificuldade) -->
+  <div class="level-row" aria-label="Níveis de dificuldade">
+    <button type="button" class="lv-chip lv-1 active" data-lv="0">⭐ Fácil (6 pares)</button>
+    <button type="button" class="lv-chip lv-2" data-lv="1">⭐⭐ Médio (8 pares)</button>
+    <button type="button" class="lv-chip lv-3" data-lv="2">⭐⭐⭐ Difícil (10 pares)</button>
+    <button type="button" class="lv-chip lv-4" data-lv="3">⭐⭐⭐⭐ Desafio (12 pares)</button>
+    <button type="button" class="lv-chip lv-5" data-lv="4">⭐⭐⭐⭐⭐ Mestre (15 pares)</button>
+  </div>
+
   <!-- Área de Progresso Lexical -->
   <div class="progress-area">
     <div class="progress-info">
@@ -60,8 +69,9 @@
     </div>
   </div>
 
-  <!-- Faixa de Informações da partida (sem pontos) -->
+  <!-- Faixa de Informações da partida -->
   <div class="score-strip">
+    <div class="score-pill score-phase"><span class="icon">🏅</span><span id="phase-val">Fase 1</span></div>
     <!-- Contador de movimentos/jogadas totais na rodada -->
     <div class="score-pill score-streak"><span class="icon">🔄</span><span id="moves-val">0</span> jogadas</div>
     <!-- Temporizador com contagem decrescente -->
@@ -71,12 +81,12 @@
   <!-- Área do Jogo -->
   <div class="game-area">
     <!-- Instrução com objetivo pedagógico -->
-    <p class="instruction">
-      Combine a <strong>imagem 🖼️</strong> com a sua <strong>PALAVRA </strong> escrita!
+    <p class="instruction" id="mem-instruction">
+      Combine a <strong>imagem 🖼️</strong> com a sua <strong>PALAVRA</strong> escrita!
     </p>
 
-    <!-- Grade que receberá as 12 cartas dinamicamente do JavaScript (6 pares) -->
-    <div class="card-grid" id="card-grid"></div>
+    <!-- Grade que receberá as cartas dinamicamente do JavaScript -->
+    <div class="card-grid cols-4" id="card-grid"></div>
   </div>
 
   <!-- Overlay Modal de Conclusão / Game Over -->

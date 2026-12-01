@@ -362,7 +362,7 @@
             <div class="metric-value" id="me-played">0</div>
           </div>
           
-          <!-- Partidas em que todos os 6 pares foram encontrados -->
+          <!-- Partidas em que todos os pares foram encontrados -->
           <div class="metric-box">
             <div class="metric-label">Vitórias</div>
             <div class="metric-value" id="me-wins">0</div>
@@ -378,6 +378,78 @@
           <div class="metric-box">
             <div class="metric-label">Tempo Recorde</div>
             <div class="metric-value" id="me-fastest">--</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Painel Sudoku Infantil -->
+      <div class="panel-card">
+        <div class="panel-card-title" style="color: #6c5ce7;">🧩 Sudoku Infantil</div>
+
+        <div class="metric-grid">
+          <div class="metric-box">
+            <div class="metric-label">Desafios Jogados</div>
+            <div class="metric-value" id="su-played">0</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">Tabuleiros Resolvidos</div>
+            <div class="metric-value" id="su-wins">0</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">Conflitos (Erros)</div>
+            <div class="metric-value" id="su-mistakes" style="color:#d63031;">0</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">Tempo Recorde</div>
+            <div class="metric-value" id="su-fastest">--</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Painel Desafios & Enigmas -->
+      <div class="panel-card">
+        <div class="panel-card-title" style="color: #e17055;">🕵️ Desafios &amp; Enigmas</div>
+
+        <div class="metric-grid">
+          <div class="metric-box">
+            <div class="metric-label">Rodadas Jogadas</div>
+            <div class="metric-value" id="en-played">0</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">Rodadas Vencidas</div>
+            <div class="metric-value" id="en-wins">0</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">Enigmas Resolvidos</div>
+            <div class="metric-value" id="en-correct" style="color:#00b894;">0</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">Tempo Recorde</div>
+            <div class="metric-value" id="en-fastest">--</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Painel Jogo da Velha Estratégico -->
+      <div class="panel-card">
+        <div class="panel-card-title" style="color: #0984e3;">⭕ Velha Estratégica</div>
+
+        <div class="metric-grid">
+          <div class="metric-box">
+            <div class="metric-label">Rodadas Jogadas</div>
+            <div class="metric-value" id="ve-played">0</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">Vitórias</div>
+            <div class="metric-value" id="ve-wins" style="color:#00b894;">0</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">Empates</div>
+            <div class="metric-value" id="ve-draws" style="color:#e17055;">0</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">Derrotas</div>
+            <div class="metric-value" id="ve-losses" style="color:#d63031;">0</div>
           </div>
         </div>
       </div>
@@ -400,6 +472,9 @@
         <button class="filter-btn" onclick="filtrarHistorico('Letrix Palavras', this)" style="padding: 6px 14px; border-radius: 12px; border: 1.5px solid #dfe6e9; background: white; color: #2d3436; cursor: pointer; font-size: 12px; font-weight: 800; transition:0.2s;">Letrix Palavras</button>
         <button class="filter-btn" onclick="filtrarHistorico('Letrix Arrastar', this)" style="padding: 6px 14px; border-radius: 12px; border: 1.5px solid #dfe6e9; background: white; color: #2d3436; cursor: pointer; font-size: 12px; font-weight: 800; transition:0.2s;">Letrix Arrastar</button>
         <button class="filter-btn" onclick="filtrarHistorico('Letrix Memória', this)" style="padding: 6px 14px; border-radius: 12px; border: 1.5px solid #dfe6e9; background: white; color: #2d3436; cursor: pointer; font-size: 12px; font-weight: 800; transition:0.2s;">Letrix Memória</button>
+        <button class="filter-btn" onclick="filtrarHistorico('Letrix Sudoku', this)" style="padding: 6px 14px; border-radius: 12px; border: 1.5px solid #dfe6e9; background: white; color: #2d3436; cursor: pointer; font-size: 12px; font-weight: 800; transition:0.2s;">Sudoku Infantil</button>
+        <button class="filter-btn" onclick="filtrarHistorico('Letrix Enigmas', this)" style="padding: 6px 14px; border-radius: 12px; border: 1.5px solid #dfe6e9; background: white; color: #2d3436; cursor: pointer; font-size: 12px; font-weight: 800; transition:0.2s;">Desafios &amp; Enigmas</button>
+        <button class="filter-btn" onclick="filtrarHistorico('Letrix Velha', this)" style="padding: 6px 14px; border-radius: 12px; border: 1.5px solid #dfe6e9; background: white; color: #2d3436; cursor: pointer; font-size: 12px; font-weight: 800; transition:0.2s;">Velha Estratégica</button>
       </div>
 
       <!-- Tabela do Histórico -->
@@ -453,6 +528,23 @@
       <p class="p-text">
         O jogo de memória desafia a criança a associar representações icônicas (emojis) com sua correspondente grafia por extenso. Essa associação biunívoca fortalece a <strong>memória de trabalho lexical</strong> e a consolidação de conceitos visuais-semânticos. 
         Na BNCC, esta atividade trabalha a habilidade <strong>EF01LP12</strong> (Associar imagens e/ou objetos a palavras que os representam, desenvolvendo a compreensão da função social da escrita) e <strong>EF12LP01</strong> (Reconhecer que textos são lidos e escritos da esquerda para a direita, consolidando a ordenação das palavras na memória).
+      </p>
+
+      <h3 style="margin-bottom:8px; font-size:16px; color:#2d3436;">4. Sudoku Infantil – Pensamento Dedutivo e Classificação</h3>
+      <p class="p-text">
+        Por meio de grades progressivas com figuras (4×4) e números (4×4 e 6×6), o Sudoku Infantil estimula o <strong>raciocínio lógico-dedutivo</strong>, a atenção sustentada e a verificação simultânea de restrições por linhas, colunas e subgrupos.
+        Na BNCC, dialoga com <strong>EI03ET05</strong> (Classificar objetos e figuras de acordo com suas semelhanças e diferenças) e <strong>EF01MA09</strong> (Organizar e ordenar objetos familiares ou representações por figuras, por meio de atributos).
+      </p>
+
+      <h3 style="margin-bottom:8px; font-size:16px; color:#2d3436;">5. Desafios &amp; Enigmas – Pensamento Crítico, Hipóteses e Vocabulário</h3>
+      <p class="p-text">
+        Por meio de charadas, pistas lógicas, sequências de padrões e enigmas investigativos, a criança analisa informações, identifica pistas e formula hipóteses antes de responder.
+        Essa prática amplia o vocabulário e fortalece o pensamento crítico, dialogando na BNCC com <strong>EF15LP02</strong> (Estabelecer expectativas e confirmar hipóteses de leitura) e <strong>EF02MA10</strong> (Descrever elementos ausentes em sequências repetitivas e recursivas).
+      </p>
+
+      <h3 style="margin-bottom:8px; font-size:16px; color:#2d3436;">6. Jogo da Velha Estratégico – Antecipação e Tomada de Decisão</h3>
+      <p class="p-text">
+        Em tabuleiros 3×3 (com níveis graduais até Minimax) e 4×4 com bloqueios táticos, a criança aprende a alternar entre ataque e defesa, formular hipóteses sobre a próxima jogada do oponente e lidar de forma positiva com vitórias e empates (<strong>EI03EO03</strong> / raciocínio estratégico).
       </p>
     </div>
 
@@ -601,6 +693,26 @@
 
       const meFastest = stats.memory.fastestTimeSec;
       document.getElementById('me-fastest').textContent = meFastest !== null ? meFastest + 's' : '--';
+
+      // --- MÉTRIAS DE SUDOKU INFANTIL ---
+      document.getElementById('su-played').textContent = stats.sudoku.played;
+      document.getElementById('su-wins').textContent = stats.sudoku.wins;
+      document.getElementById('su-mistakes').textContent = stats.sudoku.mistakes;
+      const suFastest = stats.sudoku.fastestTimeSec;
+      document.getElementById('su-fastest').textContent = suFastest !== null ? suFastest + 's' : '--';
+
+      // --- MÉTRIAS DE DESAFIOS & ENIGMAS ---
+      document.getElementById('en-played').textContent = stats.enigmas.played;
+      document.getElementById('en-wins').textContent = stats.enigmas.wins;
+      document.getElementById('en-correct').textContent = stats.enigmas.correctAnswers;
+      const enFastest = stats.enigmas.fastestTimeSec;
+      document.getElementById('en-fastest').textContent = enFastest !== null ? enFastest + 's' : '--';
+
+      // --- MÉTRIAS DE JOGO DA VELHA ESTRATÉGICO ---
+      document.getElementById('ve-played').textContent = stats.velha.played;
+      document.getElementById('ve-wins').textContent = stats.velha.wins;
+      document.getElementById('ve-draws').textContent = stats.velha.draws;
+      document.getElementById('ve-losses').textContent = stats.velha.losses;
     }
 
     // Função que busca dados do IndexedDB e popula a tabela HTML
@@ -656,9 +768,10 @@
         tr.style.background = 'white';
         
         // Estilização do badge de resultado
-        const isWin = p.resultado === 'Vitória';
-        const badgeColor = isWin ? '#00b894' : '#e74c3c';
-        const badgeBg = isWin ? '#D5F5E3' : '#FDECEA';
+        const isWin = p.resultado === 'Vitória' || p.resultado === 'Vitória Jogador 2';
+        const isDraw = p.resultado === 'Empate';
+        const badgeColor = isWin ? '#00b894' : (isDraw ? '#b7791f' : '#e74c3c');
+        const badgeBg = isWin ? '#D5F5E3' : (isDraw ? '#FFEAA7' : '#FDECEA');
 
         tr.innerHTML = `
           <td style="padding: 10px 16px; color:#636e72;">${formatarDataHora(p.timestamp)}</td>

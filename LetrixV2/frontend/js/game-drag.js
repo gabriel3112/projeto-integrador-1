@@ -10,8 +10,9 @@
 // --------------------------------------------------
 const LEVELS = [
   {
-    // Nível Fácil: caminho reto horizontal simples (para introdução da mecânica)
-    name: 'Fácil',
+    // Nível 1 (⭐): caminho reto horizontal simples (para introdução da mecânica)
+    name: '⭐ Fácil',
+    stars: 1,
     gap: 70,          // Largura em pixels do corredor (tolerância da coordenação)
     timeSec: 60,      // Tempo limite do cronômetro
     points: [
@@ -20,9 +21,10 @@ const LEVELS = [
     ]
   },
   {
-    // Nível Médio: caminho em formato "L" (adiciona mudança de direção)
-    name: 'Médio',
-    gap: 55,          // Corredor ligeiramente mais estreito
+    // Nível 2 (⭐⭐): caminho em formato "U" invertido (adiciona mudança de direção)
+    name: '⭐⭐ Médio',
+    stars: 2,
+    gap: 55,
     timeSec: 50,
     points: [
       {x:44,  y:290},
@@ -32,10 +34,11 @@ const LEVELS = [
     ]
   },
   {
-    // Nível Difícil: caminho em ziguezague (exige alta precisão motora)
-    name: 'Difícil',
-    gap: 44,          // Corredor estreito (alta dificuldade)
-    timeSec: 40,
+    // Nível 3 (⭐⭐⭐): caminho em ziguezague (exige alta precisão motora)
+    name: '⭐⭐⭐ Difícil',
+    stars: 3,
+    gap: 45,
+    timeSec: 45,
     points: [
       {x:44,  y:300},
       {x:44,  y:90},
@@ -44,6 +47,59 @@ const LEVELS = [
       {x:360, y:270},
       {x:360, y:90},
       {x:444, y:90}
+    ]
+  },
+  {
+    // Nível 4 (⭐⭐⭐⭐): serpente horizontal em 4 andares
+    name: '⭐⭐⭐⭐ Avançado',
+    stars: 4,
+    gap: 38,
+    timeSec: 45,
+    points: [
+      {x:42,  y:52},
+      {x:444, y:52},
+      {x:444, y:140},
+      {x:120, y:140},
+      {x:120, y:228},
+      {x:444, y:228},
+      {x:444, y:314},
+      {x:48,  y:314}
+    ]
+  },
+  {
+    // Nível 5 (⭐⭐⭐⭐⭐): labirinto em espiral fechada
+    name: '⭐⭐⭐⭐⭐ Expert',
+    stars: 5,
+    gap: 33,
+    timeSec: 40,
+    points: [
+      {x:42,  y:310},
+      {x:42,  y:50},
+      {x:444, y:50},
+      {x:444, y:310},
+      {x:135, y:310},
+      {x:135, y:135},
+      {x:355, y:135},
+      {x:355, y:225},
+      {x:235, y:225}
+    ]
+  },
+  {
+    // Nível 6 (⭐⭐⭐⭐⭐⭐): percurso de mestre com colunas estreitas e diagonais
+    name: '⭐⭐⭐⭐⭐⭐ Mestre',
+    stars: 6,
+    gap: 28,
+    timeSec: 40,
+    points: [
+      {x:42,  y:305},
+      {x:42,  y:58},
+      {x:138, y:58},
+      {x:138, y:305},
+      {x:236, y:305},
+      {x:236, y:58},
+      {x:334, y:180},
+      {x:444, y:58},
+      {x:444, y:305}
     ]
   }
 ];
@@ -389,8 +445,8 @@ function onDragEnd(e) {
   if (!stopDrag()) return;
   const drag = document.getElementById('draggable');
 
-  // Validação ao Soltar (Drop Zone) exclusiva para a Fase 3
-  if (gameActive && currentLevel === 2 && drag) {
+  // Validação ao Soltar (Drop Zone) para fases avançadas (3 a 6 estrelas)
+  if (gameActive && currentLevel >= 2 && drag) {
     const dragRect = drag.getBoundingClientRect();
     const dragCenter = {
       x: dragRect.left + dragRect.width / 2,
@@ -553,8 +609,8 @@ function showOverlay(win) {
   if (win) {
     if (currentLevel < LEVELS.length - 1) {
       // Avanço Progressivo de Fase
-      ovSub.textContent = `Você concluiu a fase! Excelente coordenação! 🚀`;
-      ovStatus.textContent = `Fase Concluída!`;
+      ovSub.textContent = `Você concluiu a fase ${LEVELS[currentLevel].name}! Excelente coordenação! 🚀`;
+      ovStatus.textContent = `Fase ${currentLevel + 1} de ${LEVELS.length} Concluída!`;
       ovStatus.className = 'ov-status ok';
       btnRestart.className = 'btn-restart ok';
       btnRestart.textContent = '🚀 Próxima Fase ➜';

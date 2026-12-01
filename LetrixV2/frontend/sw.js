@@ -5,7 +5,7 @@
  * permitindo o funcionamento 100% offline e instalação nativa da aplicação.
  */
 
-const CACHE_NAME = 'letrix-pwa-v4';
+const CACHE_NAME = 'letrix-pwa-v7';
 
 // Lista de arquivos estáticos a serem pré-cacheados na instalação
 const ASSETS_TO_CACHE = [
@@ -14,6 +14,9 @@ const ASSETS_TO_CACHE = [
   './jogar.html',
   './drag.html',
   './memoria.html',
+  './sudoku.html',
+  './enigmas.html',
+  './velha.html',
   './creditos.html',
   './dashboard.html',
   './portfolio.html',
@@ -22,6 +25,9 @@ const ASSETS_TO_CACHE = [
   './css/jogar.css',
   './css/drag.css',
   './css/memoria.css',
+  './css/sudoku.css',
+  './css/enigmas.css',
+  './css/velha.css',
   './css/portfolio.css',
   './css/back-button.css',
   './js/config.js',
@@ -32,6 +38,9 @@ const ASSETS_TO_CACHE = [
   './js/game-palavras.js',
   './js/game-drag.js',
   './js/game-memoria.js',
+  './js/game-sudoku.js',
+  './js/game-enigmas.js',
+  './js/game-velha.js',
   './js/pwa.js',
   './assets/lion_mascot.png',
   './assets/psychologist.png',

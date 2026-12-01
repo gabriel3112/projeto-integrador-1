@@ -9,15 +9,26 @@
 let WORDS = []; // Base de palavras carregada do palavras.js
 const COLORS = ['#FF6B6B','#74B9FF','#55EFC4','#A29BFE','#FDCB6E','#FD79A8','#FF8E53','#00b894']; // Cores para decoração
 
-let cards = []; // Array que armazena os dados das 12 cartas da partida
+const MEMORY_LEVELS = [
+  { name: '⭐ Fácil',      pairs: 6,  colsClass: 'cols-4', timeSec: 60,  lives: 3, errorsPerLife: 3, hardWords: false },
+  { name: '⭐⭐ Médio',     pairs: 8,  colsClass: 'cols-4', timeSec: 75,  lives: 3, errorsPerLife: 3, hardWords: false },
+  { name: '⭐⭐⭐ Difícil',  pairs: 10, colsClass: 'cols-5', timeSec: 85,  lives: 3, errorsPerLife: 2, hardWords: false },
+  { name: '⭐⭐⭐⭐ Desafio', pairs: 12, colsClass: 'cols-6', timeSec: 95,  lives: 3, errorsPerLife: 2, hardWords: true  },
+  { name: '⭐⭐⭐⭐⭐ Mestre',  pairs: 15, colsClass: 'cols-6', timeSec: 110, lives: 2, errorsPerLife: 2, hardWords: true  }
+];
+
+let currentMemLevel = 0; // Índice da fase atual
+let cards = []; // Array que armazena os dados das cartas da partida
 let firstCard = null; // Primeira carta selecionada no turno
 let secondCard = null; // Segunda carta selecionada no turno
 let lockBoard = false; // Bloqueio temporário para impedir cliques extras durante validações
-let matchesFound = 0; // Pares corretos encontrados até o momento (máximo = 6)
+let matchesFound = 0; // Pares corretos encontrados até o momento
 
 let lives = 3; // Corações de vida restantes
+let maxLives = 3; // Vidas iniciais da fase
+let errorsPerLife = 3; // Erros permitidos por vida na fase
 let moves = 0; // Quantidade de tentativas de combinação de par efetuadas
-let wrongPairsCount = 0; // Contador acumulador de erros (a cada 3 erros, subtrai 1 vida)
+let wrongPairsCount = 0; // Contador acumulador de erros
 
 let timerSec = 60; // Segundos totais da rodada
 let timerInterval = null; // Intervalo de contagem do temporizador
@@ -31,6 +42,8 @@ function initMemoryGame() {
     return;
   }
 
+  const lv = MEMORY_LEVELS[currentMemLevel] || MEMORY_LEVELS[0];
+
   // Divide as linhas brutas contendo palavras e emojis
   const lines = CONTEUDO_TXT.split('\n').filter(l => l.trim() !== '');
   WORDS = lines.map(line => {
@@ -42,17 +55,21 @@ function initMemoryGame() {
     };
   });
 
-  // Seleciona 6 palavras aleatórias distintas da lista geral para compor a grade
-  const selectedWords = shuffle(WORDS).slice(0, 6);
+  // Nas fases mais difíceis, prioriza palavras maiores/mais complexas para exigir mais atenção na leitura
+  const wordPool = lv.hardWords
+    ? WORDS.filter(w => w.word.length >= 5)
+    : WORDS;
+  const sourcePool = wordPool.length >= lv.pairs ? wordPool : WORDS;
+  const selectedWords = shuffle(sourcePool).slice(0, lv.pairs);
 
-  // Cria 12 cartas (6 contendo a representação visual (Emoji) e 6 contendo a representação textual (Palavra escrita))
+  // Cria os pares de cartas (Emoji + Palavra escrita)
   cards = [];
   selectedWords.forEach(w => {
     cards.push({
       id: Math.random(),
-      type: 'emoji', // Identificador do tipo
-      value: w.emoji, // Valor exibido na frente da carta
-      word: w.word    // Palavra-chave para verificar a correspondência do par
+      type: 'emoji',
+      value: w.emoji,
+      word: w.word
     });
     cards.push({
       id: Math.random(),
@@ -62,22 +79,37 @@ function initMemoryGame() {
     });
   });
 
-  // Embaralha de forma aleatória as 12 cartas criadas
+  // Embaralha aleatoriamente todas as cartas criadas
   cards = shuffle(cards);
 
-  // Reinicia variáveis de estado da partida
+  // Reinicia variáveis de estado da partida conforme a fase selecionada
   firstCard = null;
   secondCard = null;
   lockBoard = false;
   matchesFound = 0;
-  lives = 3;
+  maxLives = lv.lives;
+  lives = lv.lives;
+  errorsPerLife = lv.errorsPerLife;
   moves = 0;
   wrongPairsCount = 0;
-  timerSec = 60;
+  timerSec = lv.timeSec;
 
   // Atualiza exibição inicial na tela
   document.getElementById('moves-val').textContent = moves;
+  const phaseEl = document.getElementById('phase-val');
+  if (phaseEl) phaseEl.textContent = lv.name;
 
+  const instrEl = document.getElementById('mem-instruction');
+  if (instrEl) {
+    instrEl.innerHTML = `Combine a <strong>imagem 🖼️</strong> com a sua <strong>PALAVRA</strong>! (${lv.pairs} pares · 1 vida a cada ${lv.errorsPerLife} erros)`;
+  }
+
+  const grid = document.getElementById('card-grid');
+  if (grid) {
+    grid.className = `card-grid ${lv.colsClass}`;
+  }
+
+  document.getElementById('overlay').classList.remove('show');
   renderLives();
   renderCards();
   startTimer();
@@ -98,7 +130,7 @@ function renderLives() {
   const el = document.getElementById('lives-display');
   if (!el) return;
   el.innerHTML = '';
-  for (let i = 0; i < 3; i++) {
+  for (let i = 0; i < maxLives; i++) {
     const h = document.createElement('span');
     h.className = 'heart' + (i >= lives ? ' lost' : '');
     h.textContent = '❤️';
@@ -110,17 +142,21 @@ function renderLives() {
  * Atualiza o indicador visual da barra de progresso lexical
  */
 function updateProgress() {
-  const pct = Math.round((matchesFound / 6) * 100);
-  document.getElementById('progress-text').textContent = `Pares Encontrados: ${matchesFound} de 6`;
+  const lv = MEMORY_LEVELS[currentMemLevel] || MEMORY_LEVELS[0];
+  const totalPairs = lv.pairs;
+  const pct = Math.round((matchesFound / totalPairs) * 100);
+  document.getElementById('progress-text').textContent = `Pares Encontrados: ${matchesFound} de ${totalPairs}`;
   document.getElementById('progress-pct').textContent = pct + '%';
   document.getElementById('progress-fill').style.width = pct + '%';
 }
 
 /**
- * Gerencia a contagem regressiva de tempo (60 segundos no total)
+ * Gerencia a contagem regressiva de tempo da fase
  */
 function startTimer() {
   clearInterval(timerInterval);
+  const lv = MEMORY_LEVELS[currentMemLevel] || MEMORY_LEVELS[0];
+  timerSec = lv.timeSec;
   const el = document.getElementById('timer-val');
   if (el) {
     el.classList.remove('timer-urgent');
@@ -235,8 +271,9 @@ function disableCards() {
 
   resetBoard();
 
-  // Checa se todos os 6 pares foram localizados (Vitória)
-  if (matchesFound === 6) {
+  // Checa se todos os pares da fase foram localizados (Vitória)
+  const totalPairs = (MEMORY_LEVELS[currentMemLevel] || MEMORY_LEVELS[0]).pairs;
+  if (matchesFound === totalPairs) {
     winGame();
   }
 }
@@ -248,8 +285,8 @@ function unflipCards() {
   lockBoard = true; // Congela cliques adicionais
   wrongPairsCount++; // Incrementa contador de erros
 
-  // A cada 3 combinações de pares erradas, perde 1 vida
-  if (wrongPairsCount >= 3) {
+  // A cada errorsPerLife combinações erradas, perde 1 vida
+  if (wrongPairsCount >= errorsPerLife) {
     wrongPairsCount = 0;
     lives--; // Reduz corações de vida
     renderLives();
@@ -293,32 +330,32 @@ function resetBoard() {
  */
 function winGame() {
   clearInterval(timerInterval);
+  const lv = MEMORY_LEVELS[currentMemLevel] || MEMORY_LEVELS[0];
+  const timeSpent = Math.max(0, lv.timeSec - timerSec);
 
   // Envia estatísticas de vitória para o localStorage (Dashboard)
   if (typeof trackMemoryAttempt === 'function') {
-    const timeSpent = 60 - timerSec;
     trackMemoryAttempt(true, moves, timeSpent);
   }
 
   // Registra a partida com vitória no banco de dados IndexedDB
   if (typeof salvarPartida === 'function') {
-    const timeSpent = 60 - timerSec;
     salvarPartida({
       jogo: 'Letrix Memória',
       resultado: 'Vitória',
       tempo: timeSpent,
-      detalhes: `Tentativas de pares: ${moves} | Vidas restantes: ${lives}`
+      detalhes: `Fase: ${lv.name} (${lv.pairs} pares) | Jogadas: ${moves} | Vidas restantes: ${lives}`
     });
   }
 
   setTimeout(() => {
     launchConfetti(); // Confetes
-    showOverlay("🏆", "Você Venceu!", "Parabéns! Excelente memória!", `Jogadas: ${moves}`, true);
+    showOverlay("🏆", "Você Venceu!", `Fase ${lv.name} concluída com sucesso!`, `Jogadas: ${moves}`, true);
   }, 600);
 }
 
 /**
- * Chamado sob fim de tempo de 60 segundos
+ * Chamado sob fim de tempo da fase
  */
 function timeUp() {
   lives--;
@@ -326,7 +363,10 @@ function timeUp() {
   if (lives <= 0) {
     gameOver();
   } else {
-    alert("Tempo esgotado! Uma vida perdida.");
+    const instrEl = document.getElementById('mem-instruction');
+    if (instrEl) {
+      instrEl.innerHTML = `<strong style="color:#e74c3c">⏰ Tempo esgotado! -1 vida. Continue!</strong>`;
+    }
     startTimer();
   }
 }
@@ -336,25 +376,25 @@ function timeUp() {
  */
 function gameOver() {
   clearInterval(timerInterval);
+  const lv = MEMORY_LEVELS[currentMemLevel] || MEMORY_LEVELS[0];
+  const timeSpent = Math.max(0, lv.timeSec - timerSec);
 
   // Envia estatísticas de derrota para o localStorage (Dashboard)
   if (typeof trackMemoryAttempt === 'function') {
-    const timeSpent = 60 - timerSec;
     trackMemoryAttempt(false, moves, timeSpent);
   }
 
   // Registra a partida com derrota no banco de dados IndexedDB
   if (typeof salvarPartida === 'function') {
-    const timeSpent = 60 - timerSec;
     salvarPartida({
       jogo: 'Letrix Memória',
       resultado: 'Derrota',
       tempo: timeSpent,
-      detalhes: `Tentativas de pares: ${moves} | Ficou sem vidas`
+      detalhes: `Fase: ${lv.name} (${lv.pairs} pares) | Jogadas: ${moves} | Ficou sem vidas`
     });
   }
 
-  showOverlay("😢", "Fim de Jogo!", "Suas vidas acabaram.", `Jogadas: ${moves}`, false);
+  showOverlay("😢", "Fim de Jogo!", `Suas vidas acabaram na fase ${lv.name}.`, `Jogadas: ${moves}`, false);
 }
 
 /**
@@ -377,16 +417,31 @@ function showOverlay(emoji, title, sub, ptsText, isWin) {
   const btn = document.getElementById('btn-next');
   btn.className = 'btn-next ' + (isWin ? 'ok' : 'fail');
   
-  if(!isWin) {
+  if (!isWin) {
     btn.textContent = '🔄 Tentar de Novo';
     btn.onclick = () => {
       document.getElementById('overlay').classList.remove('show');
       initMemoryGame(); // Reinicia rodada
     };
-  } else {
-    btn.textContent = '🏠 Menu Principal';
+  } else if (currentMemLevel < MEMORY_LEVELS.length - 1) {
+    btn.textContent = '🚀 Próxima Fase ➜';
     btn.onclick = () => {
-      window.location.href = 'index.html'; // Volta ao menu
+      currentMemLevel++;
+      document.querySelectorAll('.lv-chip').forEach((c, idx) => {
+        c.classList.toggle('active', idx === currentMemLevel);
+      });
+      document.getElementById('overlay').classList.remove('show');
+      initMemoryGame();
+    };
+  } else {
+    btn.textContent = '🏆 Jogar Novamente (Fase 1)';
+    btn.onclick = () => {
+      currentMemLevel = 0;
+      document.querySelectorAll('.lv-chip').forEach((c, idx) => {
+        c.classList.toggle('active', idx === 0);
+      });
+      document.getElementById('overlay').classList.remove('show');
+      initMemoryGame();
     };
   }
   document.getElementById('overlay').classList.add('show');
@@ -413,5 +468,13 @@ function launchConfetti() {
 
 // --- INICIALIZAÇÃO DO EVENTO DOM ---
 document.addEventListener('DOMContentLoaded', () => {
+  document.querySelectorAll('.lv-chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      document.querySelectorAll('.lv-chip').forEach(c => c.classList.remove('active'));
+      chip.classList.add('active');
+      currentMemLevel = parseInt(chip.dataset.lv, 10) || 0;
+      initMemoryGame();
+    });
+  });
   initMemoryGame();
 });

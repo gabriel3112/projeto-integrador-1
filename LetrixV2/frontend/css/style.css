@@ -272,10 +272,22 @@ body { font-family: 'Nunito', sans-serif; background: #FFF9EC; min-height: 100vh
   width: 100%;
 }
 
+@media (max-width: 720px) {
+  .game-cards {
+    grid-template-columns: repeat(2, minmax(150px, 1fr));
+  }
+}
+
+@media (max-width: 480px) {
+  .game-cards {
+    grid-template-columns: 1fr;
+  }
+}
+
 .game-card {
   position: relative;
   text-decoration: none;
-  min-height: 260px;
+  min-height: 220px;
   padding: 22px 18px 18px;
   border-radius: 28px;
   display: flex;
@@ -300,6 +312,18 @@ body { font-family: 'Nunito', sans-serif; background: #FFF9EC; min-height: 100vh
 
 .game-card.aqua {
   background: linear-gradient(180deg, #5ed9c4 0%, #36b5a8 100%);
+}
+
+.game-card.purple {
+  background: linear-gradient(180deg, #a29bfe 0%, #6c5ce7 100%);
+}
+
+.game-card.orange {
+  background: linear-gradient(180deg, #ffb174 0%, #f07b3f 100%);
+}
+
+.game-card.gold {
+  background: linear-gradient(180deg, #f7b733 0%, #e17055 100%);
 }
 
 .card-icon {

@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Letrix – Sudoku Infantil</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet" />
+
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#6c5ce7">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Letrix">
+  <link rel="apple-touch-icon" href="assets/icon-192.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png">
+  <link rel="icon" type="image/png" sizes="512x512" href="assets/icon-512.png">
+
+  <link rel="stylesheet" href="css/sudoku.css">
+  <link rel="stylesheet" href="css/back-button.css" />
+</head>
+<body>
+
+  <div class="bg-bubbles">
+    <div class="bubble"></div><div class="bubble"></div>
+    <div class="bubble"></div><div class="bubble"></div>
+  </div>
+
+  <div class="confetti-wrap" id="confetti-wrap"></div>
+
+  <!-- Cabeçalho -->
+  <div class="header">
+    <button class="btn-back" onclick="window.location.href='index.html'" title="Voltar ao menu" aria-label="Voltar ao menu">
+      <span class="btn-back-icon">←</span><span class="btn-back-label">Voltar</span>
+    </button>
+    <div class="logo-mini">
+      <span>L</span><span>E</span><span>T</span><span>R</span><span>I</span><span>X</span>
+    </div>
+    <div class="header-badge">🧩 Sudoku</div>
+  </div>
+
+  <!-- Seleção de Níveis -->
+  <div class="level-row" aria-label="Níveis do Sudoku">
+    <button type="button" class="lv-chip lv-1 active" data-lv="0">⭐ 4×4 Figuras</button>
+    <button type="button" class="lv-chip lv-2" data-lv="1">⭐⭐ 4×4 Números</button>
+    <button type="button" class="lv-chip lv-3" data-lv="2">⭐⭐⭐ 6×6 Fácil</button>
+    <button type="button" class="lv-chip lv-4" data-lv="3">⭐⭐⭐⭐ 6×6 Desafio</button>
+  </div>
+
+  <!-- Faixa de Métricas -->
+  <div class="score-strip">
+    <div class="score-pill pill-timer">⏱ <span id="timer-val">0</span>s</div>
+    <div class="score-pill pill-errors">⚠️ Erros: <span id="errors-val">0</span></div>
+    <div class="score-pill pill-hints">💡 Dicas: <span id="hints-val">3</span></div>
+  </div>
+
+  <!-- Área Principal -->
+  <main class="game-area">
+    <p class="instruction" id="sudoku-instruction">
+      Complete cada <strong>linha</strong>, <strong>coluna</strong> e <strong>bloco</strong> sem repetir figuras!
+    </p>
+
+    <div class="board-card">
+      <div class="sudoku-grid size-4" id="sudoku-grid" role="grid" aria-label="Tabuleiro de Sudoku"></div>
+    </div>
+
+    <!-- Paleta de símbolos / números -->
+    <div class="palette" id="palette" aria-label="Opções para preencher"></div>
+
+    <!-- Controles auxiliares -->
+    <div class="controls-row">
+      <button type="button" class="ctrl-btn btn-erase" id="btn-erase">🧽 Apagar</button>
+      <button type="button" class="ctrl-btn btn-hint" id="btn-hint">💡 Dica (<span id="hint-btn-count">3</span>)</button>
+      <button type="button" class="ctrl-btn btn-new" id="btn-new">🎲 Novo Tabuleiro</button>
+    </div>
+  </main>
+
+  <!-- Overlay de Vitória -->
+  <div class="overlay" id="overlay">
+    <div class="overlay-card">
+      <div class="overlay-emoji" id="ov-emoji">🎉</div>
+      <div class="overlay-title" id="ov-title">Parabéns!</div>
+      <div class="overlay-sub" id="ov-sub">Você resolveu o Sudoku com muita lógica!</div>
+      <div class="overlay-status ok" id="ov-status">Tempo: 0s</div>
+      <button class="btn-next ok" id="btn-next">🚀 Próxima Fase ➜</button>
+    </div>
+  </div>
+
+  <button class="btn-som" id="btn-som" onclick="toggleMusica()">🔇</button>
+
+  <script src="js/config.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/dashboard.js"></script>
+  <script src="js/db.js"></script>
+  <script src="js/game-sudoku.js"></script>
+  <script src="js/pwa.js"></script>
+</body>
+</html>

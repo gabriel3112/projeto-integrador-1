@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Letrix – Desafios &amp; Enigmas</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet" />
+
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#FF8E53">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Letrix">
+  <link rel="apple-touch-icon" href="assets/icon-192.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png">
+  <link rel="icon" type="image/png" sizes="512x512" href="assets/icon-512.png">
+
+  <link rel="stylesheet" href="css/enigmas.css">
+  <link rel="stylesheet" href="css/back-button.css" />
+</head>
+<body>
+
+  <div class="bg-bubbles">
+    <div class="bubble"></div><div class="bubble"></div>
+    <div class="bubble"></div><div class="bubble"></div>
+  </div>
+
+  <div class="confetti-wrap" id="confetti-wrap"></div>
+
+  <!-- Cabeçalho -->
+  <div class="header">
+    <button class="btn-back" onclick="window.location.href='index.html'" title="Voltar ao menu" aria-label="Voltar ao menu">
+      <span class="btn-back-icon">←</span><span class="btn-back-label">Voltar</span>
+    </button>
+    <div class="logo-mini">
+      <span>L</span><span>E</span><span>T</span><span>R</span><span>I</span><span>X</span>
+    </div>
+    <div class="lives" id="lives-display"></div>
+  </div>
+
+  <!-- Seleção de Níveis / Tipos de Desafio -->
+  <div class="level-row" aria-label="Níveis de Desafios e Enigmas">
+    <button type="button" class="lv-chip lv-1 active" data-lv="0">⭐ Charadas</button>
+    <button type="button" class="lv-chip lv-2" data-lv="1">⭐⭐ Pistas Lógicas</button>
+    <button type="button" class="lv-chip lv-3" data-lv="2">⭐⭐⭐ Sequências</button>
+    <button type="button" class="lv-chip lv-4" data-lv="3">⭐⭐⭐⭐ Mestre dos Enigmas</button>
+  </div>
+
+  <!-- Barra de Progresso -->
+  <div class="progress-area">
+    <div class="progress-info">
+      <span id="progress-text">Enigma 1 de 5</span>
+      <span id="progress-pct">0%</span>
+    </div>
+    <div class="progress-bar-bg">
+      <div class="progress-bar-fill" id="progress-fill" style="width: 0%"></div>
+    </div>
+  </div>
+
+  <!-- Faixa de Métricas -->
+  <div class="score-strip">
+    <div class="score-pill pill-score">✅ Acertos: <span id="score-val">0</span></div>
+    <div class="score-pill pill-hints">💡 Pistas usadas: <span id="hints-used-val">0</span></div>
+    <div class="score-pill pill-timer">⏱ <span id="timer-val">0</span>s</div>
+  </div>
+
+  <!-- Área Principal do Enigma -->
+  <main class="game-area">
+    <div class="riddle-card" id="riddle-card">
+      <div class="riddle-top">
+        <span class="riddle-badge" id="riddle-badge">🕵️ Charada</span>
+        <button type="button" class="btn-clue" id="btn-clue">💡 Ver Pista</button>
+      </div>
+
+      <h2 class="riddle-question" id="riddle-question">Carregando enigma...</h2>
+
+      <div class="clue-box" id="clue-box" hidden>
+        <span class="clue-label">🔍 Pista do Detetive:</span>
+        <span id="clue-text"></span>
+      </div>
+
+      <div class="options-grid" id="options-grid"></div>
+
+      <div class="explain-box" id="explain-box" hidden>
+        <p id="explain-text"></p>
+        <button type="button" class="btn-advance" id="btn-advance">Próximo Enigma ➜</button>
+      </div>
+    </div>
+  </main>
+
+  <!-- Overlay de Vitória / Fim de Jogo -->
+  <div class="overlay" id="overlay">
+    <div class="overlay-card">
+      <div class="overlay-emoji" id="ov-emoji">🕵️</div>
+      <div class="overlay-title" id="ov-title">Detetive Letrix!</div>
+      <div class="overlay-sub" id="ov-sub">Você desvendou todos os enigmas!</div>
+      <div class="overlay-status ok" id="ov-status">5 de 5 acertos</div>
+      <button class="btn-next ok" id="btn-next">🚀 Próxima Fase ➜</button>
+    </div>
+  </div>
+
+  <button class="btn-som" id="btn-som" onclick="toggleMusica()">🔇</button>
+
+  <script src="js/config.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/dashboard.js"></script>
+  <script src="js/db.js"></script>
+  <script src="js/game-enigmas.js"></script>
+  <script src="js/pwa.js"></script>
+</body>
+</html>

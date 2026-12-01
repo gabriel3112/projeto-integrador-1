@@ -31,6 +31,27 @@ const DEFAULT_STATS = {
     totalMoves: 0,         // Acumulador de viradas de cartas (movimentos efetuados)
     totalTimeSec: 0,       // Tempo total jogado
     fastestTimeSec: null   // Tempo recorde para esvaziar o tabuleiro
+  },
+  sudoku: {
+    played: 0,             // Partidas de Sudoku concluídas
+    wins: 0,               // Vitórias registradas
+    mistakes: 0,           // Conflitos acumulados ao preencher
+    totalTimeSec: 0,       // Tempo acumulado
+    fastestTimeSec: null   // Menor tempo de resolução
+  },
+  enigmas: {
+    played: 0,             // Rodadas de Desafios & Enigmas
+    wins: 0,               // Rodadas concluídas com vitória
+    correctAnswers: 0,     // Total de enigmas resolvidos
+    hintsUsed: 0,          // Total de pistas consultadas
+    fastestTimeSec: null   // Menor tempo de conclusão
+  },
+  velha: {
+    played: 0,             // Rodadas de Jogo da Velha
+    wins: 0,               // Vitórias do jogador
+    draws: 0,              // Empates estratégicos
+    losses: 0,             // Derrotas
+    totalTimeSec: 0        // Tempo total jogado
   }
 };
 
@@ -58,7 +79,10 @@ function getStats(username) {
     return {
       spelling: { ...DEFAULT_STATS.spelling, ...parsed.spelling },
       drag: { ...DEFAULT_STATS.drag, ...parsed.drag },
-      memory: { ...DEFAULT_STATS.memory, ...parsed.memory }
+      memory: { ...DEFAULT_STATS.memory, ...parsed.memory },
+      sudoku: { ...DEFAULT_STATS.sudoku, ...parsed.sudoku },
+      enigmas: { ...DEFAULT_STATS.enigmas, ...parsed.enigmas },
+      velha: { ...DEFAULT_STATS.velha, ...parsed.velha }
     };
   } catch (e) {
     console.error("Erro ao analisar dados de estatísticas:", e);
@@ -179,5 +203,53 @@ function trackMemoryAttempt(isWin, moves, timeSec) {
   }
   stats.memory.totalMoves += moves;
 
+  saveStats(stats);
+}
+
+/**
+ * Registra desempenho de uma partida no Letrix Sudoku Infantil
+ */
+function trackSudokuAttempt(isWin, mistakes, timeSec) {
+  const stats = getStats();
+  stats.sudoku.played++;
+  if (isWin) {
+    stats.sudoku.wins++;
+    stats.sudoku.totalTimeSec += timeSec;
+    if (stats.sudoku.fastestTimeSec === null || timeSec < stats.sudoku.fastestTimeSec) {
+      stats.sudoku.fastestTimeSec = timeSec;
+    }
+  }
+  stats.sudoku.mistakes += mistakes || 0;
+  saveStats(stats);
+}
+
+/**
+ * Registra desempenho de uma rodada em Desafios & Enigmas
+ */
+function trackEnigmasAttempt(isWin, correctAnswers, hintsUsed, timeSec) {
+  const stats = getStats();
+  stats.enigmas.played++;
+  if (isWin) {
+    stats.enigmas.wins++;
+    if (stats.enigmas.fastestTimeSec === null || timeSec < stats.enigmas.fastestTimeSec) {
+      stats.enigmas.fastestTimeSec = timeSec;
+    }
+  }
+  stats.enigmas.correctAnswers += correctAnswers || 0;
+  stats.enigmas.hintsUsed += hintsUsed || 0;
+  saveStats(stats);
+}
+
+/**
+ * Registra resultado de uma rodada no Jogo da Velha Estratégico
+ * @param {'win'|'draw'|'loss'} outcome
+ */
+function trackVelhaAttempt(outcome, modeName, timeSec) {
+  const stats = getStats();
+  stats.velha.played++;
+  if (outcome === 'win') stats.velha.wins++;
+  else if (outcome === 'draw') stats.velha.draws++;
+  else stats.velha.losses++;
+  stats.velha.totalTimeSec += timeSec || 0;
   saveStats(stats);
 }

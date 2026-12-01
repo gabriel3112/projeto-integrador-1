@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Letrix – Jogo da Velha Estratégico</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet" />
+
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0984e3">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Letrix">
+  <link rel="apple-touch-icon" href="assets/icon-192.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png">
+  <link rel="icon" type="image/png" sizes="512x512" href="assets/icon-512.png">
+
+  <link rel="stylesheet" href="css/velha.css">
+  <link rel="stylesheet" href="css/back-button.css" />
+</head>
+<body>
+
+  <div class="bg-bubbles">
+    <div class="bubble"></div><div class="bubble"></div>
+    <div class="bubble"></div><div class="bubble"></div>
+  </div>
+
+  <div class="confetti-wrap" id="confetti-wrap"></div>
+
+  <div class="header">
+    <button class="btn-back" onclick="window.location.href='index.html'" title="Voltar ao menu" aria-label="Voltar ao menu">
+      <span class="btn-back-icon">←</span><span class="btn-back-label">Voltar</span>
+    </button>
+    <div class="logo-mini">
+      <span>L</span><span>E</span><span>T</span><span>R</span><span>I</span><span>X</span>
+    </div>
+    <div class="header-badge">⭕ Velha</div>
+  </div>
+
+  <!-- Seleção de Dificuldade / Tabuleiro -->
+  <div class="level-row" aria-label="Níveis do Jogo da Velha">
+    <button type="button" class="lv-chip lv-1 active" data-lv="0">⭐ 3×3 Fácil</button>
+    <button type="button" class="lv-chip lv-2" data-lv="1">⭐⭐ 3×3 Médio</button>
+    <button type="button" class="lv-chip lv-3" data-lv="2">⭐⭐⭐ 3×3 Mestre</button>
+    <button type="button" class="lv-chip lv-4" data-lv="3">⭐⭐⭐⭐ 4×4 Estratégico</button>
+  </div>
+
+  <!-- Alternar oponente -->
+  <div class="mode-row">
+    <button type="button" class="mode-btn active" data-mode="ai">🤖 Vs Robô Letrix</button>
+    <button type="button" class="mode-btn" data-mode="pvp">👥 2 Jogadores</button>
+  </div>
+
+  <!-- Placar da Sessão -->
+  <div class="score-strip">
+    <div class="score-pill pill-win">❌ Vitórias: <span id="wins-val">0</span></div>
+    <div class="score-pill pill-draw">🤝 Empates: <span id="draws-val">0</span></div>
+    <div class="score-pill pill-loss"><span id="p2-label">🤖 Robô</span>: <span id="losses-val">0</span></div>
+    <div class="score-pill pill-timer">⏱ <span id="timer-val">0</span>s</div>
+  </div>
+
+  <main class="game-area">
+    <p class="instruction" id="velha-instruction">
+      Forme <strong>3 em linha</strong> e bloqueie as jogadas do oponente!
+    </p>
+
+    <div class="turn-pill" id="turn-pill">Sua vez: ❌</div>
+
+    <div class="board-card">
+      <div class="velha-grid size-3" id="velha-grid" role="grid" aria-label="Tabuleiro Jogo da Velha"></div>
+    </div>
+
+    <div class="controls-row">
+      <button type="button" class="ctrl-btn btn-restart" id="btn-restart">🔄 Nova Rodada</button>
+    </div>
+  </main>
+
+  <div class="overlay" id="overlay">
+    <div class="overlay-card">
+      <div class="overlay-emoji" id="ov-emoji">🎉</div>
+      <div class="overlay-title" id="ov-title">Vitória!</div>
+      <div class="overlay-sub" id="ov-sub">Bela estratégia!</div>
+      <div class="overlay-status ok" id="ov-status">Tempo: 0s</div>
+      <button class="btn-next ok" id="btn-next">🔄 Jogar Novamente</button>
+    </div>
+  </div>
+
+  <button class="btn-som" id="btn-som" onclick="toggleMusica()">🔇</button>
+
+  <script src="js/config.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/dashboard.js"></script>
+  <script src="js/db.js"></script>
+  <script src="js/game-velha.js"></script>
+  <script src="js/pwa.js"></script>
+</body>
+</html>

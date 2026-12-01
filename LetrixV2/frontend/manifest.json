@@ -80,6 +80,42 @@
       ]
     },
     {
+      "name": "Sudoku Infantil",
+      "short_name": "Sudoku",
+      "description": "Complete grades lógicas com figuras e números",
+      "url": "./sudoku.html",
+      "icons": [
+        {
+          "src": "assets/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Desafios e Enigmas",
+      "short_name": "Enigmas",
+      "description": "Analise pistas, teste hipóteses e desvende charadas",
+      "url": "./enigmas.html",
+      "icons": [
+        {
+          "src": "assets/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Velha Estratégica",
+      "short_name": "Velha",
+      "description": "Jogo da velha estratégico contra o Robô Letrix",
+      "url": "./velha.html",
+      "icons": [
+        {
+          "src": "assets/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
       "name": "Painel Pedagógico",
       "short_name": "Painel",
       "description": "Relatórios e métricas de desempenho",
