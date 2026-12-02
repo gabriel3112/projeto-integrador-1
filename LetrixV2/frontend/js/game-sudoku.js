@@ -343,11 +343,19 @@ function checkVictory() {
   clearInterval(timerHandle);
   updateStatsStrip();
 
-  const finalScore = Math.max(100 - mistakes * 10 - (3 - hintsLeft) * 10, 20);
+  const hintsUsedCount = 3 - hintsLeft;
+  const finalScore = Math.max(100 - mistakes * 10 - hintsUsedCount * 10, 20);
   const patientName = localStorage.getItem('letrix_user') || 'Convidado';
+  let fixedCount = 0;
+  for (let r = 0; r < lv.size; r++) {
+    for (let c = 0; c < lv.size; c++) {
+      if (fixedMask[r][c]) fixedCount++;
+    }
+  }
+  const cellsSolvedByUser = Math.max(1, (lv.size * lv.size) - fixedCount - hintsUsedCount);
 
   if (typeof trackSudokuAttempt === 'function') {
-    trackSudokuAttempt(true, mistakes, elapsedSec, lv.name);
+    trackSudokuAttempt(true, mistakes, elapsedSec, lv.name, hintsUsedCount);
   }
   if (typeof salvarPartida === 'function') {
     salvarPartida({
@@ -356,7 +364,10 @@ function checkVictory() {
       resultado: 'Vitória',
       pontos: finalScore,
       tempo: elapsedSec,
-      detalhes: `Nível: ${lv.name} | Erros: ${mistakes} | Dicas usadas: ${3 - hintsLeft}`
+      acertos: cellsSolvedByUser,
+      erros: mistakes,
+      dicas: hintsUsedCount,
+      detalhes: `Nível: ${lv.name} | Erros: ${mistakes} | Dicas usadas: ${hintsUsedCount}`
     });
   }
   if (typeof salvarResultadoAPI === 'function') {

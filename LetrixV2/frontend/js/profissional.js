@@ -6,10 +6,13 @@
 
   const PROF_PIN_KEY = 'letrix_prof_pin_hash';
   const PROF_SESSION_KEY = 'letrix_prof_unlocked';
+  const PROF_NOTES_PREFIX = 'letrix_prof_notes_';
 
   let registrosCache = [];
   let selectedUserName = null;
   let selectedGameFilter = 'Todos';
+  let selectedTimelineFilter = 'Todos';
+  let currentClinicalAnalysis = null;
 
   function escapeHtml(value) {
     return String(value ?? '')
@@ -253,14 +256,14 @@
       ].filter(Boolean).join(' • ') || '--';
 
       tr.innerHTML = `
-        <td style="padding: 12px 14px; font-weight: 800; color: #2d3436;">
+        <td style="padding: 12px 14px; font-weight: 700; color: #0F172A;">
           <div>${escapeHtml(user.name)}</div>
           <div style="margin-top: 4px;">${tipoBadge}</div>
         </td>
-        <td style="padding: 12px 14px; color: #636e72;">${idadeEscolar}</td>
-        <td style="padding: 12px 14px; color: #636e72;">${respContato}</td>
-        <td style="padding: 12px 14px; font-weight: 800; color: #6c5ce7;">${user.matchesCount || 0}</td>
-        <td style="padding: 12px 14px; color: #636e72;">${formatDateTime(user.lastActivity)}</td>
+        <td style="padding: 12px 14px; color: #475569;">${idadeEscolar}</td>
+        <td style="padding: 12px 14px; color: #475569;">${respContato}</td>
+        <td style="padding: 12px 14px; font-weight: 700; color: #5B5CE6;">${user.matchesCount || 0}</td>
+        <td style="padding: 12px 14px; color: #64748B;">${formatDateTime(user.lastActivity)}</td>
         <td style="padding: 12px 14px;">
           <button type="button" class="prof-btn-view">${isSelected ? 'Selecionado' : 'Ver Registro'}</button>
         </td>
@@ -273,6 +276,9 @@
   function selecionarUsuarioProf(username) {
     selectedUserName = username;
     selectedGameFilter = 'Todos';
+    selectedTimelineFilter = 'Todos';
+    const timelineSelect = document.getElementById('prof-timeline-game-filter');
+    if (timelineSelect) timelineSelect.value = 'Todos';
     renderTabelaUsuarios(registrosCache);
 
     const user = registrosCache.find((u) => u.name === username);
@@ -284,6 +290,41 @@
     if (detailCard) {
       detailCard.hidden = false;
       detailCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }
+
+  function loadClinicalNotes(username) {
+    const notesEl = document.getElementById('prof-clinical-notes');
+    const statusEl = document.getElementById('prof-notes-status');
+    if (statusEl) {
+      statusEl.textContent = '';
+      statusEl.className = 'prof-status-msg';
+    }
+    if (!notesEl) return;
+    try {
+      notesEl.value = localStorage.getItem(`${PROF_NOTES_PREFIX}${username}`) || '';
+    } catch (e) {
+      notesEl.value = '';
+    }
+  }
+
+  function saveClinicalNotes() {
+    if (!selectedUserName) return;
+    const notesEl = document.getElementById('prof-clinical-notes');
+    const statusEl = document.getElementById('prof-notes-status');
+    if (!notesEl) return;
+
+    try {
+      localStorage.setItem(`${PROF_NOTES_PREFIX}${selectedUserName}`, notesEl.value);
+      if (statusEl) {
+        statusEl.textContent = 'Anotações salvas com sucesso!';
+        statusEl.className = 'prof-status-msg success';
+      }
+    } catch (e) {
+      if (statusEl) {
+        statusEl.textContent = 'Não foi possível salvar as anotações neste navegador.';
+        statusEl.className = 'prof-status-msg error';
+      }
     }
   }
 
@@ -360,13 +401,22 @@
       document.getElementById('prof-ve-losses').textContent = stats.velha.losses || 0;
     }
 
+    // Renderiza gráficos clínicos de atenção, erros, acertos e síntese para apoio a laudo
+    if (window.LetrixProfCharts && typeof window.LetrixProfCharts.renderClinicalDashboard === 'function') {
+      currentClinicalAnalysis = window.LetrixProfCharts.renderClinicalDashboard(user, stats, selectedTimelineFilter);
+    } else {
+      currentClinicalAnalysis = null;
+    }
+
+    loadClinicalNotes(user.name);
+
     // Reseta os botões de filtro do histórico do usuário selecionado
     document.querySelectorAll('.prof-filter-btn').forEach((btn, idx) => {
       const active = idx === 0;
       btn.classList.toggle('active', active);
-      btn.style.background = active ? '#6c5ce7' : 'white';
-      btn.style.color = active ? 'white' : '#2d3436';
-      btn.style.borderColor = active ? '#6c5ce7' : '#dfe6e9';
+      btn.style.background = active ? '#5B5CE6' : 'white';
+      btn.style.color = active ? 'white' : '#0F172A';
+      btn.style.borderColor = active ? '#5B5CE6' : '#E2E8F0';
     });
 
     renderPartidasUsuario(user.partidas || []);
@@ -399,19 +449,22 @@
 
       const isWin = p.resultado === 'Vitória' || p.resultado === 'Vitória Jogador 2';
       const isDraw = p.resultado === 'Empate';
-      const badgeColor = isWin ? '#00b894' : (isDraw ? '#b7791f' : '#e74c3c');
-      const badgeBg = isWin ? '#D5F5E3' : (isDraw ? '#FFEAA7' : '#FDECEA');
+      const badgeColor = isWin ? '#0F9D7A' : (isDraw ? '#D97706' : '#DC4C64');
+      const badgeBg = isWin ? '#E6F7F2' : (isDraw ? '#FEF6E7' : '#FDECEF');
+
+      tr.style.borderBottom = '1px solid #E2E8F0';
+      tr.style.background = 'white';
 
       tr.innerHTML = `
-        <td style="padding: 10px 16px; color:#636e72;">${formatDateTime(p.timestamp)}</td>
-        <td style="padding: 10px 16px; font-weight:700; color:#2d3436;">${escapeHtml(p.jogo)}</td>
+        <td style="padding: 10px 16px; color:#64748B;">${formatDateTime(p.timestamp)}</td>
+        <td style="padding: 10px 16px; font-weight:600; color:#0F172A;">${escapeHtml(p.jogo)}</td>
         <td style="padding: 10px 16px;">
-          <span style="display:inline-block; padding:3px 8px; border-radius:20px; font-weight:800; font-size:11px; background:${badgeBg}; color:${badgeColor};">
+          <span style="display:inline-block; padding:3px 10px; border-radius:999px; font-weight:600; font-size:11px; background:${badgeBg}; color:${badgeColor};">
             ${escapeHtml(p.resultado)}
           </span>
         </td>
-        <td style="padding: 10px 16px; color:#2d3436; font-weight:600;">${escapeHtml(p.tempo ?? 0)}s</td>
-        <td style="padding: 10px 16px; color:#636e72; font-size:12px;">${escapeHtml(p.detalhes || '--')}</td>
+        <td style="padding: 10px 16px; color:#0F172A; font-weight:600;">${escapeHtml(p.tempo ?? 0)}s</td>
+        <td style="padding: 10px 16px; color:#475569; font-size:12px;">${escapeHtml(p.detalhes || '--')}</td>
       `;
       tbody.appendChild(tr);
     });
@@ -422,23 +475,41 @@
     document.querySelectorAll('.prof-filter-btn').forEach((btn) => {
       btn.classList.remove('active');
       btn.style.background = 'white';
-      btn.style.color = '#2d3436';
-      btn.style.borderColor = '#dfe6e9';
+      btn.style.color = '#0F172A';
+      btn.style.borderColor = '#E2E8F0';
     });
     if (btnEl) {
       btnEl.classList.add('active');
-      btnEl.style.background = '#6c5ce7';
+      btnEl.style.background = '#5B5CE6';
       btnEl.style.color = 'white';
-      btnEl.style.borderColor = '#6c5ce7';
+      btnEl.style.borderColor = '#5B5CE6';
     }
 
     const user = registrosCache.find((u) => u.name === selectedUserName);
     renderPartidasUsuario(user ? user.partidas : []);
   };
 
+  window.imprimirRelatorioProf = function () {
+    const user = registrosCache.find((u) => u.name === selectedUserName);
+    if (!user) return;
+    window.print();
+  };
+
   window.exportarRegistroUsuarioJSON = function () {
     const user = registrosCache.find((u) => u.name === selectedUserName);
     if (!user) return;
+
+    const stats = typeof getStats === 'function' ? getStats(user.name) : null;
+    const analise = currentClinicalAnalysis || (
+      window.LetrixProfCharts && typeof window.LetrixProfCharts.analyzeUserPerformance === 'function'
+        ? window.LetrixProfCharts.analyzeUserPerformance(user, stats)
+        : null
+    );
+
+    let anotacoes = '';
+    try {
+      anotacoes = localStorage.getItem(`${PROF_NOTES_PREFIX}${user.name}`) || '';
+    } catch (e) {}
 
     const payload = {
       perfil: {
@@ -453,7 +524,18 @@
         cadastradoEm: user.created ? new Date(user.created).toISOString() : null,
         ultimaAtividade: user.lastActivity ? new Date(user.lastActivity).toISOString() : null
       },
-      estatisticas: typeof getStats === 'function' ? getStats(user.name) : null,
+      analiseClinica: analise ? {
+        indiceGeralAtencao: analise.global.attentionIndex,
+        classificacaoAtencao: analise.global.attentionClass.label,
+        totalAcertos: analise.global.totalAcertos,
+        totalErros: analise.global.totalErros,
+        taxaAcertoPct: analise.global.accuracyPct,
+        totalDicas: analise.global.totalDicas,
+        tendenciaAtencionalDelta: analise.global.trendDelta,
+        sinteseApoioLaudo: analise.synthesis.map((s) => ({ titulo: s.title, observacao: s.text }))
+      } : null,
+      anotacoesProfissional: anotacoes,
+      estatisticas: stats,
       partidas: user.partidas || []
     };
 
@@ -513,6 +595,23 @@
     }
     if (lockBtn) lockBtn.addEventListener('click', lockProfArea);
     if (refreshBtn) refreshBtn.addEventListener('click', carregarTabelaUsuariosProf);
+
+    const saveNotesBtn = document.getElementById('prof-save-notes-btn');
+    if (saveNotesBtn) saveNotesBtn.addEventListener('click', saveClinicalNotes);
+
+    const timelineSelect = document.getElementById('prof-timeline-game-filter');
+    if (timelineSelect) {
+      timelineSelect.addEventListener('change', () => {
+        selectedTimelineFilter = timelineSelect.value || 'Todos';
+        if (currentClinicalAnalysis && window.LetrixProfCharts && typeof window.LetrixProfCharts.renderAttentionTimelineChart === 'function') {
+          window.LetrixProfCharts.renderAttentionTimelineChart(
+            'prof-chart-attention-timeline',
+            currentClinicalAnalysis.sessions,
+            selectedTimelineFilter
+          );
+        }
+      });
+    }
 
     if (location.hash === '#profissional') {
       window.switchDashboardTab('profissional');

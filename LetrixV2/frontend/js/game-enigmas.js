@@ -379,6 +379,7 @@ let roundQuestions = [];
 let currentIndex = 0;
 let score = 0;
 let lives = 3;
+let wrongAnswers = 0;
 let hintsUsed = 0;
 let hintRevealedForCurrent = false;
 let questionAnswered = false;
@@ -403,6 +404,7 @@ function initEnigmas() {
   currentIndex = 0;
   score = 0;
   lives = 3;
+  wrongAnswers = 0;
   hintsUsed = 0;
   elapsedSec = 0;
 
@@ -511,6 +513,7 @@ function handleAnswer(selectedIdx, btnEl) {
   } else {
     btnEl.classList.add('wrong');
     btnEl.disabled = true;
+    wrongAnswers++;
     lives--;
     renderLives();
 
@@ -543,7 +546,7 @@ function finishEnigmas(isWin) {
   const patientName = localStorage.getItem('letrix_user') || 'Convidado';
 
   if (typeof trackEnigmasAttempt === 'function') {
-    trackEnigmasAttempt(reallyWon, score, hintsUsed, elapsedSec);
+    trackEnigmasAttempt(reallyWon, score, hintsUsed, elapsedSec, wrongAnswers);
   }
   if (typeof salvarPartida === 'function') {
     salvarPartida({
@@ -552,6 +555,9 @@ function finishEnigmas(isWin) {
       resultado: reallyWon ? 'Vitória' : 'Derrota',
       pontos: points,
       tempo: elapsedSec,
+      acertos: score,
+      erros: wrongAnswers,
+      dicas: hintsUsed,
       detalhes: `Modo: ${lvName} | Acertos: ${score}/${roundQuestions.length} | Pistas: ${hintsUsed}`
     });
   }

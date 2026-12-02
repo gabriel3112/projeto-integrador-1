@@ -14,6 +14,7 @@ const DEFAULT_STATS = {
     played: 0,             // Total de palavras tentadas
     correct: 0,            // Total de acertos
     correctFirstTry: 0,    // Acertos de primeira tentativa (sem ajuda e sem erro)
+    errors: 0,             // Total de erros cometidos nas tentativas
     hintsUsed: 0,          // Total de vezes que pediu dica
     totalTimeSec: 0,       // Tempo acumulado em segundos
     categories: {}         // Mapa de interesse de termos (frequência por categoria de palavra)
@@ -28,6 +29,8 @@ const DEFAULT_STATS = {
   memory: {
     played: 0,             // Rodadas de jogo de memória iniciadas
     wins: 0,               // Rodadas em que encontrou todos os pares
+    matches: 0,            // Pares encontrados corretamente
+    wrongPairs: 0,         // Pares incorretos virados
     totalMoves: 0,         // Acumulador de viradas de cartas (movimentos efetuados)
     totalTimeSec: 0,       // Tempo total jogado
     fastestTimeSec: null   // Tempo recorde para esvaziar o tabuleiro
@@ -36,6 +39,7 @@ const DEFAULT_STATS = {
     played: 0,             // Partidas de Sudoku concluídas
     wins: 0,               // Vitórias registradas
     mistakes: 0,           // Conflitos acumulados ao preencher
+    hintsUsed: 0,          // Total de dicas utilizadas
     totalTimeSec: 0,       // Tempo acumulado
     fastestTimeSec: null   // Menor tempo de resolução
   },
@@ -43,6 +47,7 @@ const DEFAULT_STATS = {
     played: 0,             // Rodadas de Desafios & Enigmas
     wins: 0,               // Rodadas concluídas com vitória
     correctAnswers: 0,     // Total de enigmas resolvidos
+    wrongAnswers: 0,       // Total de alternativas incorretas selecionadas
     hintsUsed: 0,          // Total de pistas consultadas
     fastestTimeSec: null   // Menor tempo de conclusão
   },
@@ -132,7 +137,7 @@ function resetStats(username) {
  * @param {number} timeSec - Tempo gasto em segundos
  * @param {string} category - Categoria da palavra (Ex: Frutas)
  */
-function trackSpellingWord(isCorrect, isFirstTry, hintUsed, timeSec, category) {
+function trackSpellingWord(isCorrect, isFirstTry, hintUsed, timeSec, category, wrongAttempts) {
   const stats = getStats();
   
   stats.spelling.played++;
@@ -142,6 +147,8 @@ function trackSpellingWord(isCorrect, isFirstTry, hintUsed, timeSec, category) {
       stats.spelling.correctFirstTry++;
     }
   }
+  const errCount = typeof wrongAttempts === 'number' ? wrongAttempts : (isCorrect ? 0 : 1);
+  stats.spelling.errors = (stats.spelling.errors || 0) + errCount;
   if (hintUsed) {
     stats.spelling.hintsUsed++;
   }
@@ -188,7 +195,7 @@ function trackDragAttempt(isWin, wallHits, timeSec) {
  * @param {number} moves - Total de jogadas (tentativas de pares)
  * @param {number} timeSec - Tempo total decorrido
  */
-function trackMemoryAttempt(isWin, moves, timeSec) {
+function trackMemoryAttempt(isWin, moves, timeSec, matchesFound, wrongPairs) {
   const stats = getStats();
 
   stats.memory.played++;
@@ -202,6 +209,12 @@ function trackMemoryAttempt(isWin, moves, timeSec) {
     }
   }
   stats.memory.totalMoves += moves;
+  if (typeof matchesFound === 'number') {
+    stats.memory.matches = (stats.memory.matches || 0) + matchesFound;
+  }
+  if (typeof wrongPairs === 'number') {
+    stats.memory.wrongPairs = (stats.memory.wrongPairs || 0) + wrongPairs;
+  }
 
   saveStats(stats);
 }
@@ -209,7 +222,7 @@ function trackMemoryAttempt(isWin, moves, timeSec) {
 /**
  * Registra desempenho de uma partida no Letrix Sudoku Infantil
  */
-function trackSudokuAttempt(isWin, mistakes, timeSec) {
+function trackSudokuAttempt(isWin, mistakes, timeSec, levelName, hintsUsedCount) {
   const stats = getStats();
   stats.sudoku.played++;
   if (isWin) {
@@ -220,13 +233,14 @@ function trackSudokuAttempt(isWin, mistakes, timeSec) {
     }
   }
   stats.sudoku.mistakes += mistakes || 0;
+  stats.sudoku.hintsUsed = (stats.sudoku.hintsUsed || 0) + (hintsUsedCount || 0);
   saveStats(stats);
 }
 
 /**
  * Registra desempenho de uma rodada em Desafios & Enigmas
  */
-function trackEnigmasAttempt(isWin, correctAnswers, hintsUsed, timeSec) {
+function trackEnigmasAttempt(isWin, correctAnswers, hintsUsed, timeSec, wrongAnswers) {
   const stats = getStats();
   stats.enigmas.played++;
   if (isWin) {
@@ -236,6 +250,7 @@ function trackEnigmasAttempt(isWin, correctAnswers, hintsUsed, timeSec) {
     }
   }
   stats.enigmas.correctAnswers += correctAnswers || 0;
+  stats.enigmas.wrongAnswers = (stats.enigmas.wrongAnswers || 0) + (wrongAnswers || 0);
   stats.enigmas.hintsUsed += hintsUsed || 0;
   saveStats(stats);
 }

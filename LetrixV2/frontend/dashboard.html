@@ -5,9 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Painel Pedagógico - Letrix</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
   <!-- Metadados PWA & Mobile -->
   <link rel="manifest" href="manifest.json">
-  <meta name="theme-color" content="#6c5ce7">
+  <meta name="theme-color" content="#5B5CE6">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -19,43 +21,116 @@
   <link rel="stylesheet" href="css/style.css" />
   <link rel="stylesheet" href="css/back-button.css" />
   <style>
+    /* =====================================================================
+       GUIA DE ESTILO — PAINEL PEDAGÓGICO & CLÍNICO ("Serene Clinical Care")
+       Escopo exclusivo: dashboard.html
+       ===================================================================== */
+    :root {
+      --font-display: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+
+      --bg-canvas: #F5F7FB;
+      --bg-surface: #FFFFFF;
+      --bg-subtle: #F8FAFC;
+      --bg-tint: #F1F4FA;
+
+      --border-subtle: #E2E8F0;
+      --border-hairline: rgba(15, 23, 42, 0.06);
+      --border-accent: #C7D2FE;
+
+      --text-primary: #0F172A;
+      --text-secondary: #475569;
+      --text-muted: #64748B;
+
+      --brand-primary: #5B5CE6;
+      --brand-primary-hover: #4A4AD4;
+      --brand-soft: #EEF0FF;
+
+      --semantic-success: #0F9D7A;
+      --semantic-success-bg: #E6F7F2;
+      --semantic-success-border: #A7E8D6;
+
+      --semantic-danger: #DC4C64;
+      --semantic-danger-bg: #FDECEF;
+      --semantic-danger-border: #F7C1CA;
+
+      --semantic-warning: #D97706;
+      --semantic-warning-bg: #FEF6E7;
+      --semantic-warning-border: #FDE2B8;
+
+      --semantic-info: #2563EB;
+      --semantic-info-bg: #EFF6FF;
+      --semantic-info-border: #BFDBFE;
+
+      --radius-card: 20px;
+      --radius-sub: 14px;
+      --radius-ctrl: 12px;
+      --radius-pill: 999px;
+
+      --shadow-card: 0 1px 3px rgba(15, 23, 42, 0.04), 0 12px 32px -8px rgba(71, 85, 105, 0.08);
+      --shadow-card-hover: 0 4px 12px rgba(15, 23, 42, 0.05), 0 18px 36px -10px rgba(91, 92, 231, 0.14);
+      --shadow-ctrl: 0 1px 2px rgba(15, 23, 42, 0.05);
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background: radial-gradient(circle at top right, #EEF0FF 0%, var(--bg-canvas) 48%, #F8FAFC 100%);
+      color: var(--text-primary);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    .bg-bubbles {
+      opacity: 0.2;
+    }
+
+    .header .logo-mini span {
+      font-family: var(--font-display);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
     /* Estilos específicos do Dashboard */
     .dashboard-container {
-      max-width: 1100px;
-      margin: 30px auto 80px;
+      max-width: 1160px;
+      margin: 28px auto 80px;
       padding: 20px;
       position: relative;
       z-index: 10;
     }
 
     .dash-header {
-      background: white;
+      background: linear-gradient(135deg, #FFFFFF 0%, #F8FAFF 100%);
       border-radius: 24px;
-      padding: 30px;
+      padding: 30px 32px;
       text-align: center;
-      box-shadow: 0 8px 30px rgba(0,0,0,0.06);
+      border: 1px solid var(--border-hairline);
+      box-shadow: var(--shadow-card);
       margin-bottom: 24px;
-      animation: fade-up 0.6s ease;
+      animation: fade-up 0.5s ease;
     }
 
     .dash-title {
-      font-family: 'Fredoka One', cursive;
+      font-family: var(--font-display);
       font-size: 28px;
-      color: #6c5ce7;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      line-height: 1.2;
+      color: var(--text-primary);
       margin-bottom: 10px;
     }
 
     .dash-subtitle {
-      font-size: 15px;
-      color: #636e72;
-      font-weight: 700;
-      line-height: 1.5;
+      font-size: 14px;
+      color: var(--text-secondary);
+      font-weight: 500;
+      line-height: 1.55;
     }
 
     .grid-sections {
       display: grid;
-      grid-template-columns: 1fr 1fr 1fr;
-      gap: 24px;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
       margin-bottom: 24px;
     }
 
@@ -72,65 +147,88 @@
     }
 
     .panel-card {
-      background: white;
-      border-radius: 24px;
+      background: var(--bg-surface);
+      border-radius: var(--radius-card);
       padding: 24px;
-      box-shadow: 0 8px 30px rgba(0,0,0,0.06);
-      animation: fade-up 0.8s ease;
+      border: 1px solid var(--border-hairline);
+      box-shadow: var(--shadow-card);
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+      animation: fade-up 0.6s ease;
+    }
+
+    .panel-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-card-hover);
+      border-color: var(--border-accent);
     }
 
     .panel-card-title {
-      font-family: 'Fredoka One', cursive;
-      font-size: 20px;
-      margin-bottom: 20px;
+      font-family: var(--font-display);
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      margin-bottom: 18px;
       display: flex;
       align-items: center;
       gap: 8px;
     }
 
-    .spelling-card-title { color: #FF8E53; }
-    .drag-card-title { color: #6c5ce7; }
+    .spelling-card-title { color: #EA580C; }
+    .drag-card-title { color: var(--brand-primary); }
 
     .metric-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 16px;
+      gap: 12px;
     }
 
     .metric-box {
-      background: #FDF9F2;
-      border-radius: 16px;
-      padding: 16px;
+      background: var(--bg-subtle);
+      border-radius: var(--radius-sub);
+      padding: 15px 14px;
       text-align: center;
-      border: 1.5px solid #F3EAE0;
+      border: 1px solid var(--border-subtle);
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .metric-box:hover {
+      background: var(--bg-tint);
+      border-color: #CBD5E1;
     }
 
     .metric-value {
-      font-family: 'Fredoka One', cursive;
+      font-family: var(--font-display);
       font-size: 24px;
-      color: #2d3436;
-      margin-top: 4px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-primary);
+      margin-top: 6px;
     }
 
     .metric-label {
-      font-size: 12px;
-      font-weight: 800;
-      color: #b2bec3;
+      font-family: var(--font-sans);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
       text-transform: uppercase;
     }
 
     .categories-box {
       grid-column: span 2;
-      background: #F8F9FA;
-      border-radius: 16px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sub);
       padding: 14px;
-      margin-top: 8px;
+      margin-top: 4px;
     }
 
     .categories-title {
-      font-size: 13px;
-      font-weight: 800;
-      color: #636e72;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
       margin-bottom: 8px;
       text-align: left;
     }
@@ -142,57 +240,63 @@
     }
 
     .tag-badge {
-      background: white;
-      border: 1.5px solid #dfe6e9;
-      border-radius: 20px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-pill);
       padding: 4px 10px;
       font-size: 11px;
-      font-weight: 700;
-      color: #2d3436;
+      font-weight: 600;
+      color: var(--text-secondary);
     }
 
-    /* Seção Pedagógica */
+    /* Seção Pedagógica / Cards Estruturais */
     .pedagogical-card {
-      background: white;
-      border-radius: 24px;
-      padding: 30px;
-      box-shadow: 0 8px 30px rgba(0,0,0,0.06);
+      background: var(--bg-surface);
+      border-radius: var(--radius-card);
+      padding: 28px;
+      border: 1px solid var(--border-hairline);
+      box-shadow: var(--shadow-card);
       margin-bottom: 24px;
-      animation: fade-up 1s ease;
+      animation: fade-up 0.65s ease;
     }
 
     .pedagogical-title {
-      font-family: 'Fredoka One', cursive;
-      font-size: 22px;
-      color: #2d3436;
-      margin-bottom: 18px;
+      font-family: var(--font-display);
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.3;
+      color: var(--text-primary);
+      margin-bottom: 16px;
       display: flex;
       align-items: center;
       gap: 8px;
     }
 
     .bncc-badge {
-      background: #E8F4FD;
-      color: #0984e3;
-      border: 1px solid #74B9FF;
-      border-radius: 12px;
-      padding: 2px 8px;
-      font-size: 12px;
-      font-weight: 800;
+      background: var(--semantic-info-bg);
+      color: var(--semantic-info);
+      border: 1px solid var(--semantic-info-border);
+      border-radius: var(--radius-pill);
+      padding: 4px 10px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
       display: inline-block;
-      margin-bottom: 8px;
+      margin-bottom: 10px;
     }
 
     .p-text {
       font-size: 14px;
-      line-height: 1.6;
-      color: #333;
-      margin-bottom: 18px;
-      text-align: justify;
+      line-height: 1.65;
+      color: var(--text-secondary);
+      margin-bottom: 16px;
+      text-align: left;
     }
 
     .p-text strong {
-      color: #2d3436;
+      color: var(--text-primary);
+      font-weight: 600;
     }
 
     .action-row {
@@ -201,108 +305,113 @@
       align-items: center;
       flex-wrap: wrap;
       gap: 16px;
-      margin-top: 30px;
+      margin-top: 28px;
     }
 
     .btn-action-reset {
-      padding: 12px 24px;
-      background: #FFEAEA;
-      color: #d63031;
-      border: 2px solid #ff7675;
-      border-radius: 16px;
-      font-weight: 800;
+      padding: 11px 20px;
+      background: var(--semantic-danger-bg);
+      color: var(--semantic-danger);
+      border: 1px solid var(--semantic-danger-border);
+      border-radius: var(--radius-ctrl);
+      font-family: var(--font-sans);
+      font-weight: 600;
       cursor: pointer;
-      font-size: 14px;
-      transition: 0.2s;
+      font-size: 13px;
+      transition: 0.2s ease;
     }
 
     .btn-action-reset:hover {
-      background: #d63031;
+      background: var(--semantic-danger);
       color: white;
-      transform: scale(1.03);
+      border-color: var(--semantic-danger);
     }
 
     .btn-action-reset:disabled {
       cursor: not-allowed;
-      opacity: 0.6;
+      opacity: 0.55;
       transform: none;
     }
 
     .reset-status {
-      color: #636e72;
+      color: var(--text-muted);
       font-size: 13px;
-      font-weight: 700;
+      font-weight: 600;
       min-height: 20px;
+      margin-top: 6px;
     }
 
-    .reset-status.error {
-      color: #d63031;
-    }
+    .reset-status.error { color: var(--semantic-danger); }
+    .reset-status.success { color: var(--semantic-success); }
 
-    .reset-status.success {
-      color: #008f72;
-    }
-
-    /* Abas do Painel Pedagógico */
+    /* Abas do Painel Pedagógico (Segmented Control moderno) */
     .dash-tabs {
-      display: flex;
+      display: inline-flex;
       justify-content: center;
-      gap: 12px;
-      margin-bottom: 24px;
+      gap: 6px;
+      padding: 6px;
+      background: #E9EEF6;
+      border-radius: 16px;
+      margin: 0 auto 24px;
+      border: 1px solid var(--border-subtle);
       flex-wrap: wrap;
+      position: relative;
+      left: 50%;
+      transform: translateX(-50%);
     }
 
     .dash-tab-btn {
-      padding: 12px 22px;
-      border-radius: 16px;
-      border: 2px solid #dfe6e9;
-      background: white;
-      color: #636e72;
-      font-family: 'Nunito', sans-serif;
-      font-weight: 800;
-      font-size: 15px;
+      padding: 10px 20px;
+      border-radius: 12px;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 14px;
+      letter-spacing: -0.01em;
       cursor: pointer;
       transition: 0.2s ease;
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.04);
     }
 
     .dash-tab-btn:hover {
-      border-color: #6c5ce7;
-      color: #6c5ce7;
-      transform: translateY(-1px);
+      color: var(--text-primary);
+      background: rgba(255, 255, 255, 0.55);
     }
 
     .dash-tab-btn.active {
-      background: #6c5ce7;
-      border-color: #6c5ce7;
-      color: white;
-      box-shadow: 0 8px 20px rgba(108, 92, 231, 0.28);
+      background: var(--bg-surface);
+      color: var(--brand-primary);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
     }
 
     /* Área da Profissional */
     .prof-lock-card {
       max-width: 460px;
       margin: 0 auto 24px;
-      background: white;
-      border-radius: 24px;
-      padding: 28px;
-      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.06);
+      background: var(--bg-surface);
+      border-radius: 22px;
+      padding: 32px 28px;
+      border: 1px solid var(--border-hairline);
+      box-shadow: var(--shadow-card);
       text-align: center;
     }
 
     .prof-lock-title {
-      font-family: 'Fredoka One', cursive;
-      font-size: 22px;
-      color: #6c5ce7;
+      font-family: var(--font-display);
+      font-size: 21px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
       margin-bottom: 8px;
     }
 
     .prof-lock-desc {
       font-size: 14px;
-      color: #636e72;
-      font-weight: 600;
-      margin-bottom: 18px;
-      line-height: 1.5;
+      color: var(--text-secondary);
+      font-weight: 400;
+      margin-bottom: 20px;
+      line-height: 1.55;
     }
 
     .prof-form-stack {
@@ -315,62 +424,71 @@
     .prof-input {
       width: 100%;
       padding: 11px 14px;
-      border-radius: 12px;
-      border: 1.5px solid #dfe6e9;
-      font-family: 'Nunito', sans-serif;
+      border-radius: var(--radius-ctrl);
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-subtle);
+      font-family: var(--font-sans);
       font-size: 14px;
-      font-weight: 700;
+      font-weight: 500;
+      color: var(--text-primary);
       outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
     }
 
     .prof-input:focus {
-      border-color: #6c5ce7;
+      background: var(--bg-surface);
+      border-color: var(--brand-primary);
+      box-shadow: 0 0 0 3px rgba(91, 92, 231, 0.14);
     }
 
     .prof-btn-primary {
       padding: 11px 18px;
-      border-radius: 12px;
+      border-radius: var(--radius-ctrl);
       border: none;
-      background: #6c5ce7;
+      background: var(--brand-primary);
       color: white;
-      font-family: 'Nunito', sans-serif;
-      font-weight: 800;
+      font-family: var(--font-sans);
+      font-weight: 600;
       font-size: 14px;
       cursor: pointer;
-      transition: 0.2s;
+      box-shadow: 0 4px 12px rgba(91, 92, 231, 0.22);
+      transition: background 0.2s, transform 0.15s;
     }
 
     .prof-btn-primary:hover {
-      background: #5b4dbd;
+      background: var(--brand-primary-hover);
+      transform: translateY(-1px);
     }
 
     .prof-btn-secondary {
       padding: 9px 14px;
-      border-radius: 12px;
-      border: 1.5px solid #dfe6e9;
-      background: white;
-      color: #2d3436;
-      font-family: 'Nunito', sans-serif;
-      font-weight: 800;
+      border-radius: var(--radius-ctrl);
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-weight: 600;
       font-size: 13px;
       cursor: pointer;
-      transition: 0.2s;
+      box-shadow: var(--shadow-ctrl);
+      transition: 0.2s ease;
     }
 
     .prof-btn-secondary:hover {
-      border-color: #6c5ce7;
-      color: #6c5ce7;
+      border-color: var(--brand-primary);
+      color: var(--brand-primary);
+      background: var(--brand-soft);
     }
 
     .prof-status-msg {
       min-height: 18px;
       font-size: 13px;
-      font-weight: 700;
+      font-weight: 600;
       margin-top: 4px;
     }
 
-    .prof-status-msg.error { color: #d63031; }
-    .prof-status-msg.success { color: #008f72; }
+    .prof-status-msg.error { color: var(--semantic-danger); }
+    .prof-status-msg.success { color: var(--semantic-success); }
 
     .prof-toolbar {
       display: flex;
@@ -387,70 +505,79 @@
     }
 
     .prof-summary-pill {
-      background: #FDF9F2;
-      border: 1.5px solid #F3EAE0;
-      border-radius: 14px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-pill);
       padding: 8px 14px;
       font-size: 13px;
-      font-weight: 800;
-      color: #2d3436;
+      font-weight: 600;
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .prof-summary-pill span {
+      color: var(--text-primary);
+      font-weight: 700;
     }
 
     .prof-user-row {
-      border-bottom: 1.5px solid #F3EAE0;
-      background: white;
+      border-bottom: 1px solid var(--border-subtle);
+      background: var(--bg-surface);
       cursor: pointer;
       transition: background 0.15s ease;
     }
 
     .prof-user-row:hover {
-      background: #F8F7FF;
+      background: var(--bg-subtle);
     }
 
     .prof-user-row.selected {
-      background: #EFEBFF;
+      background: var(--brand-soft);
     }
 
     .prof-btn-view {
       padding: 6px 12px;
       border-radius: 10px;
-      border: 1.5px solid #6c5ce7;
-      background: white;
-      color: #6c5ce7;
-      font-family: 'Nunito', sans-serif;
+      border: 1px solid var(--border-accent);
+      background: var(--bg-surface);
+      color: var(--brand-primary);
+      font-family: var(--font-sans);
       font-size: 12px;
-      font-weight: 800;
+      font-weight: 600;
       cursor: pointer;
+      transition: 0.15s ease;
     }
 
     .prof-user-row.selected .prof-btn-view {
-      background: #6c5ce7;
+      background: var(--brand-primary);
+      border-color: var(--brand-primary);
       color: white;
     }
 
     .prof-badge {
       display: inline-block;
-      padding: 2px 8px;
-      border-radius: 20px;
+      padding: 3px 10px;
+      border-radius: var(--radius-pill);
       font-size: 11px;
-      font-weight: 800;
+      font-weight: 600;
+      letter-spacing: 0.01em;
     }
 
     .prof-badge--full {
-      background: #D5F5E3;
-      color: #008f72;
+      background: var(--semantic-success-bg);
+      color: var(--semantic-success);
     }
 
     .prof-badge--quick {
-      background: #FFF3CD;
-      color: #9a6700;
+      background: var(--semantic-warning-bg);
+      color: var(--semantic-warning);
     }
 
     .prof-profile-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       gap: 12px;
-      margin-bottom: 24px;
+      margin-bottom: 4px;
     }
 
     @media (max-width: 900px) {
@@ -466,25 +593,464 @@
     }
 
     .prof-info-item {
-      background: #FDF9F2;
-      border: 1.5px solid #F3EAE0;
-      border-radius: 14px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sub);
       padding: 12px 14px;
     }
 
     .prof-info-label {
       font-size: 11px;
-      font-weight: 800;
-      color: #b2bec3;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
       text-transform: uppercase;
       margin-bottom: 4px;
     }
 
     .prof-info-value {
-      font-size: 14px;
-      font-weight: 800;
-      color: #2d3436;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-primary);
       word-break: break-word;
+    }
+
+    /* Painel Clínico, Gráficos e Apoio a Laudos (Área da Profissional) */
+    .prof-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    @media (max-width: 900px) {
+      .prof-kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 520px) {
+      .prof-kpi-grid { grid-template-columns: 1fr; }
+    }
+
+    .prof-kpi-card {
+      background: var(--bg-surface);
+      border-radius: var(--radius-card);
+      padding: 20px;
+      box-shadow: var(--shadow-card);
+      border: 1px solid var(--border-hairline);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .prof-kpi-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-card-hover);
+    }
+
+    .prof-kpi-label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      letter-spacing: 0.05em;
+    }
+
+    .prof-kpi-value-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .prof-kpi-value {
+      font-family: var(--font-display);
+      font-size: 30px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-primary);
+    }
+
+    .prof-kpi-sub {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    .prof-charts-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      margin-bottom: 24px;
+    }
+
+    @media (max-width: 960px) {
+      .prof-charts-grid { grid-template-columns: 1fr; }
+    }
+
+    .prof-chart-card {
+      background: var(--bg-surface);
+      border-radius: var(--radius-card);
+      padding: 24px;
+      border: 1px solid var(--border-hairline);
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .prof-chart-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .prof-chart-title {
+      font-family: var(--font-display);
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      color: var(--text-primary);
+    }
+
+    .prof-chart-subtitle {
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--text-muted);
+      margin-top: 3px;
+      line-height: 1.4;
+    }
+
+    .prof-chart-select {
+      padding: 6px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border-subtle);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-primary);
+      background: var(--bg-subtle);
+      cursor: pointer;
+    }
+
+    .prof-svg-chart {
+      width: 100%;
+      height: auto;
+      display: block;
+      overflow: visible;
+    }
+
+    .prof-chart-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-top: 12px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      justify-content: center;
+    }
+
+    .prof-chart-legend span {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .leg-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .prof-chart-empty {
+      padding: 36px 16px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 500;
+      background: var(--bg-subtle);
+      border-radius: var(--radius-sub);
+      border: 1px dashed var(--border-subtle);
+    }
+
+    .prof-radar-layout {
+      display: grid;
+      grid-template-columns: 1.05fr 1fr;
+      gap: 18px;
+      align-items: center;
+    }
+
+    @media (max-width: 560px) {
+      .prof-radar-layout { grid-template-columns: 1fr; }
+    }
+
+    .prof-svg-radar {
+      width: 100%;
+      max-width: 310px;
+      margin: 0 auto;
+      display: block;
+    }
+
+    .prof-domain-bars {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .prof-domain-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 4px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .prof-domain-head small {
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .prof-domain-track {
+      height: 7px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-tint);
+      overflow: hidden;
+    }
+
+    .prof-domain-fill {
+      height: 100%;
+      border-radius: var(--radius-pill);
+      transition: width 0.4s ease;
+    }
+
+    .prof-donut-layout {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 24px;
+      flex-wrap: wrap;
+      padding: 8px 0;
+    }
+
+    .prof-svg-donut {
+      width: 190px;
+      height: 190px;
+      flex-shrink: 0;
+    }
+
+    .prof-donut-legend {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 180px;
+    }
+
+    .prof-donut-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-subtle);
+      padding: 9px 13px;
+      border-radius: var(--radius-ctrl);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .prof-donut-item strong {
+      color: var(--text-primary);
+      font-weight: 700;
+    }
+
+    .prof-donut-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .prof-chart-tooltip {
+      position: fixed;
+      z-index: 9999;
+      background: rgba(15, 23, 42, 0.96);
+      color: #F8FAFC;
+      padding: 10px 13px;
+      border-radius: 12px;
+      font-family: var(--font-sans);
+      font-size: 12px;
+      line-height: 1.5;
+      pointer-events: none;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.25);
+      max-width: 265px;
+    }
+
+    .prof-synthesis-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .prof-synthesis-item {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      padding: 13px 15px;
+      border-radius: var(--radius-sub);
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-subtle);
+    }
+
+    .prof-synthesis-positive { background: #F2FBF8; border-color: var(--semantic-success-border); }
+    .prof-synthesis-warning  { background: #FFFAF0; border-color: var(--semantic-warning-border); }
+    .prof-synthesis-alert    { background: #FFF5F7; border-color: var(--semantic-danger-border); }
+    .prof-synthesis-neutral  { background: var(--bg-subtle); border-color: var(--border-subtle); }
+
+    .prof-synthesis-icon {
+      font-size: 19px;
+      line-height: 1.2;
+      flex-shrink: 0;
+    }
+
+    .prof-synthesis-title {
+      font-family: var(--font-display);
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--text-primary);
+      margin-bottom: 3px;
+    }
+
+    .prof-synthesis-text {
+      font-size: 13.5px;
+      font-weight: 400;
+      color: var(--text-secondary);
+      line-height: 1.55;
+    }
+
+    .prof-clinical-disclaimer {
+      font-size: 12.5px;
+      color: var(--brand-primary);
+      font-weight: 500;
+      background: var(--brand-soft);
+      border: 1px solid var(--border-accent);
+      border-radius: var(--radius-ctrl);
+      padding: 10px 14px;
+      margin-bottom: 16px;
+      line-height: 1.5;
+    }
+
+    .prof-notes-area {
+      width: 100%;
+      min-height: 96px;
+      padding: 12px 14px;
+      border-radius: var(--radius-sub);
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-subtle);
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      font-weight: 400;
+      line-height: 1.55;
+      color: var(--text-primary);
+      resize: vertical;
+      outline: none;
+      transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+    }
+
+    .prof-notes-area:focus {
+      background: var(--bg-surface);
+      border-color: var(--brand-primary);
+      box-shadow: 0 0 0 3px rgba(91, 92, 231, 0.12);
+    }
+
+    /* Tabelas e botões auxiliares modernos no Painel */
+    .dash-table-wrap {
+      overflow-x: auto;
+      border-radius: 16px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-surface);
+    }
+
+    .dash-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 13px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .dash-table thead tr {
+      background: var(--bg-subtle);
+      border-bottom: 1px solid var(--border-subtle);
+      font-weight: 600;
+      color: var(--text-secondary);
+      font-size: 12px;
+      letter-spacing: 0.02em;
+    }
+
+    .btn-pill-action {
+      padding: 8px 14px;
+      border-radius: var(--radius-ctrl);
+      font-family: var(--font-sans);
+      font-weight: 600;
+      font-size: 12.5px;
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
+
+    .btn-pill-info {
+      background: var(--semantic-info-bg);
+      color: var(--semantic-info);
+      border: 1px solid var(--semantic-info-border);
+    }
+
+    .btn-pill-info:hover {
+      background: #DBEAFE;
+    }
+
+    .btn-pill-brand {
+      background: var(--brand-soft);
+      color: var(--brand-primary);
+      border: 1px solid var(--border-accent);
+    }
+
+    .btn-pill-brand:hover {
+      background: #E0E4FF;
+    }
+
+    @media print {
+      body { background: white !important; }
+      .bg-bubbles, .header, .dash-header, .dash-tabs,
+      #tab-panel-child, #prof-pin-setup, #prof-pin-login,
+      #prof-toolbar-card, #prof-users-table-card,
+      .prof-no-print, .btn-back, .prof-chart-tooltip {
+        display: none !important;
+      }
+      #tab-panel-prof, #prof-content, #prof-user-detail {
+        display: block !important;
+      }
+      .dashboard-container {
+        max-width: 100%;
+        margin: 0;
+        padding: 0;
+      }
+      .panel-card, .pedagogical-card, .prof-chart-card, .prof-kpi-card {
+        box-shadow: none !important;
+        border: 1px solid #CBD5E1 !important;
+        break-inside: avoid;
+      }
     }
   </style>
 </head>
@@ -715,28 +1281,28 @@
     <div class="pedagogical-card" style="margin-bottom: 24px;">
       <div class="pedagogical-title" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
         <span>📜 Histórico de Partidas Recentes (Banco de Dados)</span>
-        <button class="btn-action-export" onclick="exportarHistoricoJSON()" style="padding: 8px 16px; background:#E8F4FD; color:#0984e3; border: 1.5px solid #74B9FF; border-radius:12px; font-weight:800; cursor:pointer; font-size:12px; transition:0.2s;">
+        <button class="btn-action-export btn-pill-action btn-pill-info" onclick="exportarHistoricoJSON()">
           📥 Exportar JSON
         </button>
       </div>
 
       <!-- Filtros do Histórico -->
       <div style="margin-bottom: 16px; display:flex; gap: 8px; flex-wrap:wrap; align-items:center;">
-        <span style="font-size: 13px; font-weight: 800; color: #636e72; margin-right: 8px;">Filtrar jogo:</span>
-        <button class="filter-btn active" onclick="filtrarHistorico('Todos', this)" style="padding: 6px 14px; border-radius: 12px; border: 1.5px solid #6c5ce7; background: #6c5ce7; color: white; cursor: pointer; font-size: 12px; font-weight: 800; transition:0.2s;">Todos</button>
-        <button class="filter-btn" onclick="filtrarHistorico('Letrix Palavras', this)" style="padding: 6px 14px; border-radius: 12px; border: 1.5px solid #dfe6e9; background: white; color: #2d3436; cursor: pointer; font-size: 12px; font-weight: 800; transition:0.2s;">Letrix Palavras</button>
-        <button class="filter-btn" onclick="filtrarHistorico('Letrix Arrastar', this)" style="padding: 6px 14px; border-radius: 12px; border: 1.5px solid #dfe6e9; background: white; color: #2d3436; cursor: pointer; font-size: 12px; font-weight: 800; transition:0.2s;">Letrix Arrastar</button>
-        <button class="filter-btn" onclick="filtrarHistorico('Letrix Memória', this)" style="padding: 6px 14px; border-radius: 12px; border: 1.5px solid #dfe6e9; background: white; color: #2d3436; cursor: pointer; font-size: 12px; font-weight: 800; transition:0.2s;">Letrix Memória</button>
-        <button class="filter-btn" onclick="filtrarHistorico('Letrix Sudoku', this)" style="padding: 6px 14px; border-radius: 12px; border: 1.5px solid #dfe6e9; background: white; color: #2d3436; cursor: pointer; font-size: 12px; font-weight: 800; transition:0.2s;">Sudoku Infantil</button>
-        <button class="filter-btn" onclick="filtrarHistorico('Letrix Enigmas', this)" style="padding: 6px 14px; border-radius: 12px; border: 1.5px solid #dfe6e9; background: white; color: #2d3436; cursor: pointer; font-size: 12px; font-weight: 800; transition:0.2s;">Desafios &amp; Enigmas</button>
-        <button class="filter-btn" onclick="filtrarHistorico('Letrix Velha', this)" style="padding: 6px 14px; border-radius: 12px; border: 1.5px solid #dfe6e9; background: white; color: #2d3436; cursor: pointer; font-size: 12px; font-weight: 800; transition:0.2s;">Velha Estratégica</button>
+        <span style="font-size: 13px; font-weight: 600; color: #64748B; margin-right: 6px;">Filtrar jogo:</span>
+        <button class="filter-btn active" onclick="filtrarHistorico('Todos', this)" style="padding: 6px 14px; border-radius: 10px; border: 1px solid #5B5CE6; background: #5B5CE6; color: white; cursor: pointer; font-size: 12px; font-weight: 600; transition:0.2s;">Todos</button>
+        <button class="filter-btn" onclick="filtrarHistorico('Letrix Palavras', this)" style="padding: 6px 14px; border-radius: 10px; border: 1px solid #E2E8F0; background: white; color: #0F172A; cursor: pointer; font-size: 12px; font-weight: 600; transition:0.2s;">Letrix Palavras</button>
+        <button class="filter-btn" onclick="filtrarHistorico('Letrix Arrastar', this)" style="padding: 6px 14px; border-radius: 10px; border: 1px solid #E2E8F0; background: white; color: #0F172A; cursor: pointer; font-size: 12px; font-weight: 600; transition:0.2s;">Letrix Arrastar</button>
+        <button class="filter-btn" onclick="filtrarHistorico('Letrix Memória', this)" style="padding: 6px 14px; border-radius: 10px; border: 1px solid #E2E8F0; background: white; color: #0F172A; cursor: pointer; font-size: 12px; font-weight: 600; transition:0.2s;">Letrix Memória</button>
+        <button class="filter-btn" onclick="filtrarHistorico('Letrix Sudoku', this)" style="padding: 6px 14px; border-radius: 10px; border: 1px solid #E2E8F0; background: white; color: #0F172A; cursor: pointer; font-size: 12px; font-weight: 600; transition:0.2s;">Sudoku Infantil</button>
+        <button class="filter-btn" onclick="filtrarHistorico('Letrix Enigmas', this)" style="padding: 6px 14px; border-radius: 10px; border: 1px solid #E2E8F0; background: white; color: #0F172A; cursor: pointer; font-size: 12px; font-weight: 600; transition:0.2s;">Desafios &amp; Enigmas</button>
+        <button class="filter-btn" onclick="filtrarHistorico('Letrix Velha', this)" style="padding: 6px 14px; border-radius: 10px; border: 1px solid #E2E8F0; background: white; color: #0F172A; cursor: pointer; font-size: 12px; font-weight: 600; transition:0.2s;">Velha Estratégica</button>
       </div>
 
       <!-- Tabela do Histórico -->
-      <div style="overflow-x: auto; border-radius: 16px; border: 1.5px solid #F3EAE0;">
-        <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 13px; min-width: 500px;">
+      <div class="dash-table-wrap">
+        <table class="dash-table" style="min-width: 500px;">
           <thead>
-            <tr style="background: #FDF9F2; border-bottom: 1.5px solid #F3EAE0; font-weight: 800; color: #2d3436;">
+            <tr>
               <th style="padding: 12px 16px;">Data/Hora</th>
               <th style="padding: 12px 16px;">Jogo</th>
               <th style="padding: 12px 16px;">Resultado</th>
@@ -746,7 +1312,7 @@
           </thead>
           <tbody id="historico-corpo">
             <tr>
-              <td colspan="5" style="padding: 20px; text-align: center; color: #b2bec3; font-style: italic;">
+              <td colspan="5" style="padding: 20px; text-align: center; color: #64748B;">
                 Carregando histórico do banco de dados...
               </td>
             </tr>
@@ -846,7 +1412,7 @@
 
       <!-- Conteúdo desbloqueado da Profissional -->
       <div id="prof-content" hidden>
-        <div class="pedagogical-card" style="margin-bottom: 24px;">
+        <div id="prof-toolbar-card" class="pedagogical-card" style="margin-bottom: 24px;">
           <div class="prof-toolbar">
             <div class="prof-summary-pills">
               <div class="prof-summary-pill">👥 Usuários registrados: <span id="prof-total-users">0</span></div>
@@ -871,15 +1437,15 @@
         </div>
 
         <!-- Tabela de usuários já registrados para escolher -->
-        <div class="pedagogical-card" style="margin-bottom: 24px;">
+        <div id="prof-users-table-card" class="pedagogical-card" style="margin-bottom: 24px;">
           <div class="pedagogical-title">📋 Usuários Registrados</div>
           <p class="p-text" style="margin-bottom: 14px;">
             Clique em qualquer usuário na tabela abaixo para abrir suas métricas dos 6 jogos e o histórico completo de partidas.
           </p>
-          <div style="overflow-x: auto; border-radius: 16px; border: 1.5px solid #F3EAE0;">
-            <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 13px; min-width: 620px;">
+          <div class="dash-table-wrap">
+            <table class="dash-table" style="min-width: 620px;">
               <thead>
-                <tr style="background: #FDF9F2; border-bottom: 1.5px solid #F3EAE0; font-weight: 800; color: #2d3436;">
+                <tr>
                   <th style="padding: 12px 14px;">Usuário / Criança</th>
                   <th style="padding: 12px 14px;">Idade / Escolaridade</th>
                   <th style="padding: 12px 14px;">Responsável / Contato</th>
@@ -890,7 +1456,7 @@
               </thead>
               <tbody id="prof-users-tbody">
                 <tr>
-                  <td colspan="6" style="padding: 20px; text-align: center; color: #b2bec3; font-style: italic;">
+                  <td colspan="6" style="padding: 20px; text-align: center; color: #64748B;">
                     Carregando usuários registrados...
                   </td>
                 </tr>
@@ -904,9 +1470,14 @@
           <div class="pedagogical-card" style="margin-bottom: 24px;">
             <div class="pedagogical-title" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
               <span>👤 Registro de <span id="prof-sel-name">--</span> <span id="prof-sel-type" class="prof-badge"></span></span>
-              <button type="button" onclick="exportarRegistroUsuarioJSON()" style="padding: 8px 16px; background:#E8F4FD; color:#0984e3; border: 1.5px solid #74B9FF; border-radius:12px; font-weight:800; cursor:pointer; font-size:12px;">
-                📥 Exportar Registro JSON
-              </button>
+              <div class="prof-no-print" style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button type="button" class="btn-pill-action btn-pill-brand" onclick="imprimirRelatorioProf()">
+                  🖨️ Imprimir Relatório / Laudo
+                </button>
+                <button type="button" class="btn-pill-action btn-pill-info" onclick="exportarRegistroUsuarioJSON()">
+                  📥 Exportar Registro JSON
+                </button>
+              </div>
             </div>
 
             <div class="prof-profile-grid">
@@ -918,6 +1489,108 @@
               <div class="prof-info-item"><div class="prof-info-label">E-mail</div><div class="prof-info-value" id="prof-sel-email">--</div></div>
               <div class="prof-info-item"><div class="prof-info-label">Cadastrado em</div><div class="prof-info-value" id="prof-sel-created">--</div></div>
               <div class="prof-info-item"><div class="prof-info-label">Última atividade</div><div class="prof-info-value" id="prof-sel-last-access">--</div></div>
+            </div>
+          </div>
+
+          <!-- KPIs Clínicos: Nível de Atenção, Acertos, Erros e Apoio -->
+          <div class="prof-kpi-grid" aria-label="Indicadores clínicos consolidados">
+            <div class="prof-kpi-card">
+              <div class="prof-kpi-label">🧠 Nível Geral de Atenção</div>
+              <div class="prof-kpi-value-row">
+                <div class="prof-kpi-value" id="prof-kpi-attention">--</div>
+                <span class="prof-badge" id="prof-kpi-attention-badge">Sem dados</span>
+              </div>
+              <div class="prof-kpi-sub">Média ponderada de foco, precisão e constância</div>
+            </div>
+
+            <div class="prof-kpi-card">
+              <div class="prof-kpi-label">✅ Taxa Global de Acerto</div>
+              <div class="prof-kpi-value" id="prof-kpi-accuracy" style="color:#0F9D7A;">--</div>
+              <div class="prof-kpi-sub" id="prof-kpi-accuracy-sub">0 acerto(s) em 0 partida(s)</div>
+            </div>
+
+            <div class="prof-kpi-card">
+              <div class="prof-kpi-label">⚠️ Erros / Impulsividade</div>
+              <div class="prof-kpi-value" id="prof-kpi-errors" style="color:#DC4C64;">0</div>
+              <div class="prof-kpi-sub" id="prof-kpi-errors-sub">0% de incidência de erro</div>
+            </div>
+
+            <div class="prof-kpi-card">
+              <div class="prof-kpi-label">💡 Mediação / Dicas</div>
+              <div class="prof-kpi-value" id="prof-kpi-hints" style="color:#D97706;">0</div>
+              <div class="prof-kpi-sub" id="prof-kpi-hints-sub">Tempo médio: 0s</div>
+            </div>
+          </div>
+
+          <!-- Gráficos de Atenção, Erros e Acertos para Apoio a Laudos -->
+          <div class="prof-charts-grid">
+            <div class="prof-chart-card">
+              <div class="prof-chart-header">
+                <div>
+                  <div class="prof-chart-title">📈 Evolução do Nível de Atenção</div>
+                  <div class="prof-chart-subtitle">Oscilação, curva de aprendizagem ou fadiga nas últimas sessões</div>
+                </div>
+                <select id="prof-timeline-game-filter" class="prof-chart-select prof-no-print" aria-label="Filtrar gráfico de atenção por jogo">
+                  <option value="Todos">Todos os jogos</option>
+                  <option value="Letrix Palavras">Letrix Palavras</option>
+                  <option value="Letrix Arrastar">Letrix Arrastar</option>
+                  <option value="Letrix Memória">Letrix Memória</option>
+                  <option value="Letrix Sudoku">Sudoku Infantil</option>
+                  <option value="Letrix Enigmas">Desafios &amp; Enigmas</option>
+                  <option value="Letrix Velha">Velha Estratégica</option>
+                </select>
+              </div>
+              <div id="prof-chart-attention-timeline"></div>
+            </div>
+
+            <div class="prof-chart-card">
+              <div class="prof-chart-header">
+                <div>
+                  <div class="prof-chart-title">📊 Acertos vs. Erros por Jogo</div>
+                  <div class="prof-chart-subtitle">Comparativo entre execuções corretas e erros/colisões/conflitos</div>
+                </div>
+              </div>
+              <div id="prof-chart-hits-errors"></div>
+            </div>
+
+            <div class="prof-chart-card">
+              <div class="prof-chart-header">
+                <div>
+                  <div class="prof-chart-title">🕸️ Perfil de Atenção por Domínio</div>
+                  <div class="prof-chart-subtitle">Mapeamento cognitivo para identificação de potencialidades e focos</div>
+                </div>
+              </div>
+              <div id="prof-chart-radar"></div>
+            </div>
+
+            <div class="prof-chart-card">
+              <div class="prof-chart-header">
+                <div>
+                  <div class="prof-chart-title">🍩 Proporção Acertos × Erros × Apoio</div>
+                  <div class="prof-chart-subtitle">Autonomia nas respostas versus erros e solicitações de dica</div>
+                </div>
+              </div>
+              <div id="prof-chart-donut"></div>
+            </div>
+          </div>
+
+          <!-- Síntese de Apoio ao Laudo + Anotações Clínicas da Psicóloga -->
+          <div class="pedagogical-card" style="margin-bottom: 24px;">
+            <div class="pedagogical-title">🩺 Síntese de Apoio ao Laudo Clínico</div>
+            <div class="prof-clinical-disclaimer">
+              Indicadores comportamentais e cognitivos calculados a partir das sessões no Letrix para apoiar o raciocínio clínico e a elaboração de laudos. Não substituem avaliação neuropsicológica formal.
+            </div>
+            <div id="prof-clinical-synthesis" class="prof-synthesis-list"></div>
+
+            <div style="margin-top: 14px; padding-top: 14px; border-top: 1px solid #E2E8F0;">
+              <label for="prof-clinical-notes" style="display:block; font-size:13px; font-weight:600; color:#0F172A; margin-bottom:8px;">
+                📝 Anotações Clínicas da Profissional (salvas localmente por paciente)
+              </label>
+              <textarea id="prof-clinical-notes" class="prof-notes-area" placeholder="Registre observações comportamentais da sessão, hipóteses diagnósticas, atenção sustentada, tolerância à frustração ou notas para o laudo..."></textarea>
+              <div class="prof-no-print" style="display:flex; align-items:center; gap:12px; margin-top:10px; flex-wrap:wrap;">
+                <button type="button" id="prof-save-notes-btn" class="prof-btn-primary">💾 Salvar Anotações</button>
+                <span id="prof-notes-status" class="prof-status-msg" style="margin-top:0;" role="status" aria-live="polite"></span>
+              </div>
             </div>
           </div>
 
@@ -992,20 +1665,20 @@
           <div class="pedagogical-card" style="margin-bottom: 24px;">
             <div class="pedagogical-title">📜 Histórico de Partidas do Usuário</div>
             <div style="margin-bottom: 16px; display:flex; gap: 8px; flex-wrap:wrap; align-items:center;">
-              <span style="font-size: 13px; font-weight: 800; color: #636e72; margin-right: 8px;">Filtrar jogo:</span>
-              <button type="button" class="prof-filter-btn active" onclick="filtrarHistoricoProf('Todos', this)" style="padding: 6px 14px; border-radius: 12px; border: 1.5px solid #6c5ce7; background: #6c5ce7; color: white; cursor: pointer; font-size: 12px; font-weight: 800;">Todos</button>
-              <button type="button" class="prof-filter-btn" onclick="filtrarHistoricoProf('Letrix Palavras', this)" style="padding: 6px 14px; border-radius: 12px; border: 1.5px solid #dfe6e9; background: white; color: #2d3436; cursor: pointer; font-size: 12px; font-weight: 800;">Letrix Palavras</button>
-              <button type="button" class="prof-filter-btn" onclick="filtrarHistoricoProf('Letrix Arrastar', this)" style="padding: 6px 14px; border-radius: 12px; border: 1.5px solid #dfe6e9; background: white; color: #2d3436; cursor: pointer; font-size: 12px; font-weight: 800;">Letrix Arrastar</button>
-              <button type="button" class="prof-filter-btn" onclick="filtrarHistoricoProf('Letrix Memória', this)" style="padding: 6px 14px; border-radius: 12px; border: 1.5px solid #dfe6e9; background: white; color: #2d3436; cursor: pointer; font-size: 12px; font-weight: 800;">Letrix Memória</button>
-              <button type="button" class="prof-filter-btn" onclick="filtrarHistoricoProf('Letrix Sudoku', this)" style="padding: 6px 14px; border-radius: 12px; border: 1.5px solid #dfe6e9; background: white; color: #2d3436; cursor: pointer; font-size: 12px; font-weight: 800;">Sudoku Infantil</button>
-              <button type="button" class="prof-filter-btn" onclick="filtrarHistoricoProf('Letrix Enigmas', this)" style="padding: 6px 14px; border-radius: 12px; border: 1.5px solid #dfe6e9; background: white; color: #2d3436; cursor: pointer; font-size: 12px; font-weight: 800;">Desafios &amp; Enigmas</button>
-              <button type="button" class="prof-filter-btn" onclick="filtrarHistoricoProf('Letrix Velha', this)" style="padding: 6px 14px; border-radius: 12px; border: 1.5px solid #dfe6e9; background: white; color: #2d3436; cursor: pointer; font-size: 12px; font-weight: 800;">Velha Estratégica</button>
+              <span style="font-size: 13px; font-weight: 600; color: #64748B; margin-right: 6px;">Filtrar jogo:</span>
+              <button type="button" class="prof-filter-btn active" onclick="filtrarHistoricoProf('Todos', this)" style="padding: 6px 14px; border-radius: 10px; border: 1px solid #5B5CE6; background: #5B5CE6; color: white; cursor: pointer; font-size: 12px; font-weight: 600;">Todos</button>
+              <button type="button" class="prof-filter-btn" onclick="filtrarHistoricoProf('Letrix Palavras', this)" style="padding: 6px 14px; border-radius: 10px; border: 1px solid #E2E8F0; background: white; color: #0F172A; cursor: pointer; font-size: 12px; font-weight: 600;">Letrix Palavras</button>
+              <button type="button" class="prof-filter-btn" onclick="filtrarHistoricoProf('Letrix Arrastar', this)" style="padding: 6px 14px; border-radius: 10px; border: 1px solid #E2E8F0; background: white; color: #0F172A; cursor: pointer; font-size: 12px; font-weight: 600;">Letrix Arrastar</button>
+              <button type="button" class="prof-filter-btn" onclick="filtrarHistoricoProf('Letrix Memória', this)" style="padding: 6px 14px; border-radius: 10px; border: 1px solid #E2E8F0; background: white; color: #0F172A; cursor: pointer; font-size: 12px; font-weight: 600;">Letrix Memória</button>
+              <button type="button" class="prof-filter-btn" onclick="filtrarHistoricoProf('Letrix Sudoku', this)" style="padding: 6px 14px; border-radius: 10px; border: 1px solid #E2E8F0; background: white; color: #0F172A; cursor: pointer; font-size: 12px; font-weight: 600;">Sudoku Infantil</button>
+              <button type="button" class="prof-filter-btn" onclick="filtrarHistoricoProf('Letrix Enigmas', this)" style="padding: 6px 14px; border-radius: 10px; border: 1px solid #E2E8F0; background: white; color: #0F172A; cursor: pointer; font-size: 12px; font-weight: 600;">Desafios &amp; Enigmas</button>
+              <button type="button" class="prof-filter-btn" onclick="filtrarHistoricoProf('Letrix Velha', this)" style="padding: 6px 14px; border-radius: 10px; border: 1px solid #E2E8F0; background: white; color: #0F172A; cursor: pointer; font-size: 12px; font-weight: 600;">Velha Estratégica</button>
             </div>
 
-            <div style="overflow-x: auto; border-radius: 16px; border: 1.5px solid #F3EAE0;">
-              <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 13px; min-width: 500px;">
+            <div class="dash-table-wrap">
+              <table class="dash-table" style="min-width: 500px;">
                 <thead>
-                  <tr style="background: #FDF9F2; border-bottom: 1.5px solid #F3EAE0; font-weight: 800; color: #2d3436;">
+                  <tr>
                     <th style="padding: 12px 16px;">Data/Hora</th>
                     <th style="padding: 12px 16px;">Jogo</th>
                     <th style="padding: 12px 16px;">Resultado</th>
@@ -1032,6 +1705,7 @@
   <script src="js/audio.js"></script>
   <script src="js/dashboard.js"></script>
   <script src="js/db.js"></script>
+  <script src="js/profissional-charts.js"></script>
   <script src="js/profissional.js"></script>
   <script>
     // --- Simple username-only login (no password) ---
@@ -1241,19 +1915,20 @@
         // Estilização do badge de resultado
         const isWin = p.resultado === 'Vitória' || p.resultado === 'Vitória Jogador 2';
         const isDraw = p.resultado === 'Empate';
-        const badgeColor = isWin ? '#00b894' : (isDraw ? '#b7791f' : '#e74c3c');
-        const badgeBg = isWin ? '#D5F5E3' : (isDraw ? '#FFEAA7' : '#FDECEA');
+        const badgeColor = isWin ? '#0F9D7A' : (isDraw ? '#D97706' : '#DC4C64');
+        const badgeBg = isWin ? '#E6F7F2' : (isDraw ? '#FEF6E7' : '#FDECEF');
 
+        tr.style.borderBottom = '1px solid #E2E8F0';
         tr.innerHTML = `
-          <td style="padding: 10px 16px; color:#636e72;">${formatarDataHora(p.timestamp)}</td>
-          <td style="padding: 10px 16px; font-weight:700; color:#2d3436;">${p.jogo}</td>
+          <td style="padding: 10px 16px; color:#64748B;">${formatarDataHora(p.timestamp)}</td>
+          <td style="padding: 10px 16px; font-weight:600; color:#0F172A;">${p.jogo}</td>
           <td style="padding: 10px 16px;">
-            <span style="display:inline-block; padding:3px 8px; border-radius:20px; font-weight:800; font-size:11px; background:${badgeBg}; color:${badgeColor};">
+            <span style="display:inline-block; padding:3px 10px; border-radius:999px; font-weight:600; font-size:11px; background:${badgeBg}; color:${badgeColor};">
               ${p.resultado}
             </span>
           </td>
-          <td style="padding: 10px 16px; color:#2d3436; font-weight:600;">${p.tempo}s</td>
-          <td style="padding: 10px 16px; color:#636e72; font-size:12px;">${p.detalhes}</td>
+          <td style="padding: 10px 16px; color:#0F172A; font-weight:600;">${p.tempo}s</td>
+          <td style="padding: 10px 16px; color:#475569; font-size:12px;">${p.detalhes}</td>
         `;
         corpo.appendChild(tr);
       });
@@ -1265,15 +1940,15 @@
       document.querySelectorAll('.filter-btn').forEach(btn => {
         btn.classList.remove('active');
         btn.style.background = 'white';
-        btn.style.color = '#2d3436';
-        btn.style.borderColor = '#dfe6e9';
+        btn.style.color = '#0F172A';
+        btn.style.borderColor = '#E2E8F0';
       });
 
       // Aplica estilo ativo ao botão clicado
       btnEl.classList.add('active');
-      btnEl.style.background = '#6c5ce7';
+      btnEl.style.background = '#5B5CE6';
       btnEl.style.color = 'white';
-      btnEl.style.borderColor = '#6c5ce7';
+      btnEl.style.borderColor = '#5B5CE6';
 
       if (jogo === 'Todos') {
         renderizarPartidas(todasPartidas);

@@ -337,6 +337,10 @@ function finishRound(result) {
       resultado: resultLabel,
       pontos: points,
       tempo: elapsedSec,
+      acertos: outcomeKey === 'win' ? 1 : 0,
+      erros: outcomeKey === 'loss' ? 1 : 0,
+      empates: outcomeKey === 'draw' ? 1 : 0,
+      dicas: 0,
       detalhes: `${lv.name} (${vsMode === 'ai' ? 'vs Robô' : '2 Jogadores'})`
     });
   }

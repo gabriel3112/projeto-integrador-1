@@ -332,10 +332,11 @@ function winGame() {
   clearInterval(timerInterval);
   const lv = MEMORY_LEVELS[currentMemLevel] || MEMORY_LEVELS[0];
   const timeSpent = Math.max(0, lv.timeSec - timerSec);
+  const wrongPairs = Math.max(0, moves - matchesFound);
 
   // Envia estatísticas de vitória para o localStorage (Dashboard)
   if (typeof trackMemoryAttempt === 'function') {
-    trackMemoryAttempt(true, moves, timeSpent);
+    trackMemoryAttempt(true, moves, timeSpent, matchesFound, wrongPairs);
   }
 
   // Registra a partida com vitória no banco de dados IndexedDB
@@ -344,6 +345,9 @@ function winGame() {
       jogo: 'Letrix Memória',
       resultado: 'Vitória',
       tempo: timeSpent,
+      acertos: matchesFound,
+      erros: wrongPairs,
+      dicas: 0,
       detalhes: `Fase: ${lv.name} (${lv.pairs} pares) | Jogadas: ${moves} | Vidas restantes: ${lives}`
     });
   }
@@ -378,10 +382,11 @@ function gameOver() {
   clearInterval(timerInterval);
   const lv = MEMORY_LEVELS[currentMemLevel] || MEMORY_LEVELS[0];
   const timeSpent = Math.max(0, lv.timeSec - timerSec);
+  const wrongPairs = Math.max(1, moves - matchesFound);
 
   // Envia estatísticas de derrota para o localStorage (Dashboard)
   if (typeof trackMemoryAttempt === 'function') {
-    trackMemoryAttempt(false, moves, timeSpent);
+    trackMemoryAttempt(false, moves, timeSpent, matchesFound, wrongPairs);
   }
 
   // Registra a partida com derrota no banco de dados IndexedDB
@@ -390,6 +395,9 @@ function gameOver() {
       jogo: 'Letrix Memória',
       resultado: 'Derrota',
       tempo: timeSpent,
+      acertos: matchesFound,
+      erros: wrongPairs,
+      dicas: 0,
       detalhes: `Fase: ${lv.name} (${lv.pairs} pares) | Jogadas: ${moves} | Ficou sem vidas`
     });
   }

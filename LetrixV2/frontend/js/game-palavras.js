@@ -14,6 +14,7 @@ let currentIdx = 0, streak = 0, lives = 3; // Estado do jogo: índice da palavra
 let timerSec = 30, timerInterval = null; // Controle de tempo: segundos restantes e intervalo do timer
 let filledSlots = [], usedLetterEls = [], hintUsed = false; // Controle de slots de letras e uso de dicas
 let hasFailedThisWord = false; // Rastreia se a criança errou pelo menos uma tentativa na palavra atual (para o dashboard)
+let wrongAttemptsThisWord = 0; // Quantidade de erros (tentativas incorretas ou tempo esgotado) na palavra atual
 
 /**
  * Inicializa a lista de palavras a partir do banco de dados (palavras.js)
@@ -128,6 +129,7 @@ function loadWord() {
   usedLetterEls = []; // Limpa referências
   hintUsed = false; // Reset da dica
   hasFailedThisWord = false; // Reset da sinalização de erros para a palavra
+  wrongAttemptsThisWord = 0; // Reset do contador de erros da palavra
 
   // Atualiza emoji e cores no card visual
   document.getElementById('word-emoji').textContent = data.emoji;
@@ -265,7 +267,7 @@ function confirmWord() {
     // Registra métrica de acerto no localStorage do Portal Pedagógico
     if (typeof trackSpellingWord === 'function') {
       const timeSpent = 30 - timerSec;
-      trackSpellingWord(true, !hasFailedThisWord, hintUsed, timeSpent, WORDS[currentIdx].badge);
+      trackSpellingWord(true, !hasFailedThisWord, hintUsed, timeSpent, WORDS[currentIdx].badge, wrongAttemptsThisWord);
     }
 
     // Registra a jogada detalhada no banco de dados IndexedDB
@@ -275,6 +277,9 @@ function confirmWord() {
         jogo: 'Letrix Palavras',
         resultado: 'Vitória',
         tempo: timeSpent,
+        acertos: 1,
+        erros: wrongAttemptsThisWord,
+        dicas: hintUsed ? 1 : 0,
         detalhes: `Palavra: ${currentWord} | Categoria: ${WORDS[currentIdx].badge} | Dica: ${hintUsed ? 'Sim' : 'Não'}`
       });
     }
@@ -289,6 +294,7 @@ function confirmWord() {
     lives--; // Reduz vida
     renderLives();
     hasFailedThisWord = true; // Sinaliza que o estudante errou esta palavra
+    wrongAttemptsThisWord++;
 
     // Aplica animação CSS de vibração vermelha nos slots (feedback visual de erro)
     const slots = document.getElementById('word-slots').children;
@@ -301,7 +307,7 @@ function confirmWord() {
     if (lives <= 0) {
       if (typeof trackSpellingWord === 'function') {
         const timeSpent = 30 - timerSec;
-        trackSpellingWord(false, false, hintUsed, timeSpent, WORDS[currentIdx].badge);
+        trackSpellingWord(false, false, hintUsed, timeSpent, WORDS[currentIdx].badge, wrongAttemptsThisWord);
       }
       gameOver();
     }
@@ -324,7 +330,7 @@ function skipWord() {
   document.getElementById('streak-val').textContent = streak;
 
   if (typeof trackSpellingWord === 'function') {
-    trackSpellingWord(false, false, hintUsed, timeSpent, data.badge);
+    trackSpellingWord(false, false, hintUsed, timeSpent, data.badge, wrongAttemptsThisWord + 1);
   }
 
   if (typeof salvarPartida === 'function') {
@@ -332,6 +338,9 @@ function skipWord() {
       jogo: 'Letrix Palavras',
       resultado: 'Pulou',
       tempo: timeSpent,
+      acertos: 0,
+      erros: wrongAttemptsThisWord + 1,
+      dicas: hintUsed ? 1 : 0,
       detalhes: `Palavra pulada: ${data.word} | Categoria: ${data.badge}`
     });
   }
@@ -346,9 +355,10 @@ function timeUp() {
   lives--; // Perda de vida
   renderLives();
   hasFailedThisWord = true;
+  wrongAttemptsThisWord++;
   if (lives <= 0) {
     if (typeof trackSpellingWord === 'function') {
-      trackSpellingWord(false, false, hintUsed, 30, WORDS[currentIdx].badge);
+      trackSpellingWord(false, false, hintUsed, 30, WORDS[currentIdx].badge, wrongAttemptsThisWord);
     }
     gameOver();
   } else {
@@ -370,6 +380,9 @@ function gameOver() {
       jogo: 'Letrix Palavras',
       resultado: 'Derrota',
       tempo: timeSpent,
+      acertos: 0,
+      erros: Math.max(1, wrongAttemptsThisWord),
+      dicas: hintUsed ? 1 : 0,
       detalhes: `Ficou sem vidas na palavra: ${WORDS[currentIdx].word}`
     });
   }

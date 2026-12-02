@@ -509,6 +509,9 @@ function finalizarPartida(nome_paciente, pontuacao, duracao_segundos) {
       resultado: 'Vitória',
       pontos: score,
       tempo: duration,
+      acertos: 1,
+      erros: levelWallHits,
+      dicas: 0,
       detalhes: `Dificuldade: ${LEVELS[currentLevel].name} | Batidas na parede: ${levelWallHits}`
     });
   }
@@ -592,6 +595,9 @@ function gameOver() {
       jogo: 'Letrix Arrastar',
       resultado: 'Derrota',
       tempo: timeTaken,
+      acertos: 0,
+      erros: Math.max(1, levelWallHits),
+      dicas: 0,
       detalhes: `Dificuldade: ${LEVELS[currentLevel].name} | Batidas na parede: ${levelWallHits} | Vidas ou tempo esgotado`
     });
   }
