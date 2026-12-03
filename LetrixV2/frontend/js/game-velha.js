@@ -343,8 +343,7 @@ function finishRound(result) {
       dicas: 0,
       detalhes: `${lv.name} (${vsMode === 'ai' ? 'vs Robô' : '2 Jogadores'})`
     });
-  }
-  if (typeof salvarResultadoAPI === 'function') {
+  } else if (typeof salvarResultadoAPI === 'function') {
     salvarResultadoAPI(patientName, 'Letrix Velha', points, elapsedSec);
   }
 

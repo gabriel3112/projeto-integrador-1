@@ -1891,6 +1891,16 @@
       return `${dia}/${mes}/${ano} ${horas}:${minutos}`;
     }
 
+    // Escapa caracteres HTML para evitar XSS na renderização da tabela
+    function escapeHtmlDash(value) {
+      return String(value ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
     // Renderiza a lista de registros de partidas na tabela
     function renderizarPartidas(lista) {
       const corpo = document.getElementById('historico-corpo');
@@ -1920,15 +1930,15 @@
 
         tr.style.borderBottom = '1px solid #E2E8F0';
         tr.innerHTML = `
-          <td style="padding: 10px 16px; color:#64748B;">${formatarDataHora(p.timestamp)}</td>
-          <td style="padding: 10px 16px; font-weight:600; color:#0F172A;">${p.jogo}</td>
+          <td style="padding: 10px 16px; color:#64748B;">${escapeHtmlDash(formatarDataHora(p.timestamp))}</td>
+          <td style="padding: 10px 16px; font-weight:600; color:#0F172A;">${escapeHtmlDash(p.jogo)}</td>
           <td style="padding: 10px 16px;">
             <span style="display:inline-block; padding:3px 10px; border-radius:999px; font-weight:600; font-size:11px; background:${badgeBg}; color:${badgeColor};">
-              ${p.resultado}
+              ${escapeHtmlDash(p.resultado)}
             </span>
           </td>
-          <td style="padding: 10px 16px; color:#0F172A; font-weight:600;">${p.tempo}s</td>
-          <td style="padding: 10px 16px; color:#475569; font-size:12px;">${p.detalhes}</td>
+          <td style="padding: 10px 16px; color:#0F172A; font-weight:600;">${escapeHtmlDash(p.tempo ?? 0)}s</td>
+          <td style="padding: 10px 16px; color:#475569; font-size:12px;">${escapeHtmlDash(p.detalhes || '--')}</td>
         `;
         corpo.appendChild(tr);
       });

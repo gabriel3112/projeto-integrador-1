@@ -72,7 +72,6 @@ PIZZA|🍕|Comidas
 OVO|🥚|Comidas
 QUEIJO|🧀|Comidas
 PIPOCA|🍿|Comidas
-BOLO|🎂|Comidas
 CHOCOLATE|🍫|Comidas
 MELANCIA|🍉|Frutas
 ABACAXI|🍍|Frutas

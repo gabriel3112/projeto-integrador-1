@@ -560,8 +560,7 @@ function finishEnigmas(isWin) {
       dicas: hintsUsed,
       detalhes: `Modo: ${lvName} | Acertos: ${score}/${roundQuestions.length} | Pistas: ${hintsUsed}`
     });
-  }
-  if (typeof salvarResultadoAPI === 'function') {
+  } else if (typeof salvarResultadoAPI === 'function') {
     salvarResultadoAPI(patientName, 'Letrix Enigmas', points, elapsedSec);
   }
 

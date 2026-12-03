@@ -1,10 +1,23 @@
-# Letrix – Alfabetização Lúdica 🧩🔤
+# Letrix – Alfabetização Lúdica e Apoio Psicopedagógico 🧩🔤
 
 > **Projeto Integrador / Trabalho de Conclusão de Curso**  
 > **Curso**: Análise e Desenvolvimento de Sistemas (ADS) – CEUB  
-> **Desenvolvedores**: Gabriel Matheus Silva Souza, Davi Arthur Altino De Souza e Vinicius Bernardo Vieira  
+> **Desenvolvedores**: Gabriel Matheus Silva Souza, Davi Arthur Altino De Souza e Vinícius Bernardo Vieira  
+> **Psicóloga Parceira**: Alessandra Karla Carneiro (Psicóloga Clínica)
 
-O **Letrix** é uma solução pedagógica e lúdica desenvolvida como **Progressive Web App (PWA)** com suporte a funcionamento offline e integração com API backend Node.js e banco de dados MySQL. O projeto auxilia crianças no processo de alfabetização, treino de coordenação motora fina e exercícios de memória visual.
+O **Letrix** é uma solução pedagógica e lúdica desenvolvida como **Progressive Web App (PWA)** com suporte a funcionamento offline (*Offline-First*) e integração com API backend Node.js/Express e banco de dados MySQL. O projeto reúne **6 jogos educativos** voltados à alfabetização, coordenação motora fina, memória de trabalho, raciocínio lógico e planejamento estratégico, além de um **Painel Pedagógico e Área Clínica da Profissional** com gráficos SVG interativos e síntese de apoio a laudos.
+
+---
+
+## 🎮 Módulos Educativos e Funcionalidades
+
+1. **Letrix Palavras (`jogar.html`)** — Formação de palavras com pictogramas (emojis), distratores ortográficos, cronômetro, vidas, dica e opção de pular palavra.
+2. **Letrix Arrastar (`drag.html`)** — Labirinto vetorial em SVG com 6 níveis progressivos para treino de coordenação motora fina e controle inibitório.
+3. **Letrix Memória (`memoria.html`)** — Associação imagem-palavra em 5 níveis progressivos (6 a 15 pares) com cartas 3D.
+4. **Sudoku Infantil (`sudoku.html`)** — Grades `4×4` (figuras e números) e `6×6` geradas dinamicamente com verificação de solução única via backtracking.
+5. **Desafios & Enigmas (`enigmas.html`)** — 4 níveis de charadas, pistas lógicas, sequências e enigmas investigativos com explicações pedagógicas.
+6. **Velha Estratégica (`velha.html`)** — Tabuleiros `3×3` (incluindo IA com algoritmo Minimax no modo Mestre) e `4×4` com pedras de bloqueio, contra o Robô Letrix ou 2 jogadores.
+7. **Painel Pedagógico & Área da Profissional (`dashboard.html`)** — Estatísticas dos 6 jogos, histórico filtrável (IndexedDB), justificativa pedagógica alinhada à BNCC, acesso protegido por PIN (SHA-256), 4 gráficos clínicos em SVG puro, síntese automática de apoio a laudos, anotações clínicas por paciente, impressão (`@media print`) e exportação JSON.
 
 ---
 
@@ -14,34 +27,43 @@ O projeto é organizado na pasta `LetrixV2/` dividido em duas camadas principais
 
 ```text
 LetrixV2/
-├── backend/                  # Servidor API Node.js/Express e Banco MySQL
-│   ├── .env                  # Variáveis de ambiente locais (porta, banco de dados)
-│   ├── .env.example          # Modelo de configuração das variáveis
-│   ├── .gitignore            # Ignora node_modules e .env
-│   ├── package.json          # Gerenciador de dependências (Express, MySQL2, CORS, Dotenv)
-│   ├── schema.sql            # Script SQL de criação do banco e tabelas
-│   └── server.js             # Servidor HTTP com rotas REST e pool de conexões MySQL
-└── frontend/                 # Interface do Usuário (PWA Instalável)
-    ├── assets/               # Imagens, mascote e áudios interativos
-    ├── css/                  # Estilos dos jogos, animações e componentes PWA
+├── backend/                     # Servidor API Node.js/Express e Banco MySQL
+│   ├── .env                     # Variáveis de ambiente locais (não versionado)
+│   ├── .env.example             # Modelo de configuração das variáveis
+│   ├── .gitignore               # Ignora node_modules e .env
+│   ├── package.json             # Dependências (Express, MySQL2, CORS, Dotenv)
+│   ├── schema.sql               # Script SQL de criação do banco LETRIX e tabela resultados
+│   └── server.js                # Servidor HTTP com rotas REST e pool de conexões MySQL
+└── frontend/                    # Interface do Usuário (PWA Instalável Offline-First)
+    ├── assets/                  # Imagens, mascote, consultório, ícones PWA e áudio MP3
+    ├── css/                     # Folhas de estilo dos jogos, painel, portfólio e PWA
     ├── js/
-    │   ├── config.js         # Configuração centralizada da URL da API (API_URL)
-    │   ├── audio.js          # Gerenciador de áudio global persistente
-    │   ├── dashboard.js      # Métricas e relatórios pedagógicos
-    │   ├── db.js             # Persistência offline local (IndexedDB)
-    │   ├── game-palavras.js  # Lógica do jogo Letrix Palavras
-    │   ├── game-drag.js      # Lógica do jogo Letrix Arrastar (labirinto)
-    │   ├── game-memoria.js   # Lógica do jogo Letrix Memória
-    │   └── pwa.js            # Gerenciador de PWA, offline e download/instalação
-    ├── creditos.html         # Informações do projeto e autores
-    ├── dashboard.html        # Painel Pedagógico de desempenho
-    ├── drag.html             # Tela do jogo de coordenação
-    ├── index.html            # Tela principal / Menu inicial
-    ├── jogar.html            # Tela do jogo de alfabetização
-    ├── memoria.html          # Tela do jogo de memória
-    ├── portfolio.html        # Portfólio da profissional pedagógica
-    ├── manifest.json         # Manifesto do Web App (PWA)
-    └── sw.js                 # Service Worker (Cache First offline)
+    │   ├── config.js            # Configuração centralizada da URL da API (API_URL)
+    │   ├── audio.js             # Gerenciador de áudio global persistente (AudioManager)
+    │   ├── dashboard.js         # Métricas pedagógicas agregadas (localStorage)
+    │   ├── db.js                # Persistência local detalhada (IndexedDB LetrixDB)
+    │   ├── palavras.js          # Base de palavras, pictogramas e categorias
+    │   ├── game-palavras.js     # Lógica do jogo Letrix Palavras
+    │   ├── game-drag.js         # Lógica do jogo Letrix Arrastar (SVG + colisão vetorial)
+    │   ├── game-memoria.js      # Lógica do jogo Letrix Memória
+    │   ├── game-sudoku.js       # Lógica do Sudoku Infantil (backtracking)
+    │   ├── game-enigmas.js      # Lógica de Desafios & Enigmas
+    │   ├── game-velha.js        # Lógica da Velha Estratégica (IA Minimax / Heurística)
+    │   ├── profissional.js      # Área da Profissional (PIN, pacientes, notas e exportação)
+    │   ├── profissional-charts.js # Análise clínica, 4 gráficos SVG e síntese para laudo
+    │   └── pwa.js               # Gerenciador de PWA, instalação e ícone minimizado
+    ├── index.html               # Tela principal / Menu inicial e cadastro de criança
+    ├── jogar.html               # Tela do Letrix Palavras
+    ├── drag.html                # Tela do Letrix Arrastar
+    ├── memoria.html             # Tela do Letrix Memória
+    ├── sudoku.html              # Tela do Sudoku Infantil
+    ├── enigmas.html             # Tela de Desafios & Enigmas
+    ├── velha.html               # Tela da Velha Estratégica
+    ├── dashboard.html           # Painel Pedagógico e Área da Profissional
+    ├── portfolio.html           # Portfólio da psicóloga parceira
+    ├── creditos.html            # Créditos acadêmicos, autores e psicóloga
+    ├── manifest.json            # Manifesto do Web App (PWA)
+    └── sw.js                    # Service Worker (Cache First offline)
 ```
 
 ---

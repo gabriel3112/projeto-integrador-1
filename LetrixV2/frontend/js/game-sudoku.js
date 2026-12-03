@@ -369,8 +369,7 @@ function checkVictory() {
       dicas: hintsUsedCount,
       detalhes: `Nível: ${lv.name} | Erros: ${mistakes} | Dicas usadas: ${hintsUsedCount}`
     });
-  }
-  if (typeof salvarResultadoAPI === 'function') {
+  } else if (typeof salvarResultadoAPI === 'function') {
     salvarResultadoAPI(patientName, 'Letrix Sudoku', finalScore, elapsedSec);
   }
 

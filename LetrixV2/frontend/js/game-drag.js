@@ -514,9 +514,7 @@ function finalizarPartida(nome_paciente, pontuacao, duracao_segundos) {
       dicas: 0,
       detalhes: `Dificuldade: ${LEVELS[currentLevel].name} | Batidas na parede: ${levelWallHits}`
     });
-  }
-
-  if (typeof salvarResultadoAPI === 'function') {
+  } else if (typeof salvarResultadoAPI === 'function') {
     salvarResultadoAPI(patientName, 'Letrix Arrastar', score, duration);
   }
 }
