@@ -137,20 +137,14 @@
     </section>
   </main>
 
-  <div class="app-banner" aria-label="Baixar o aplicativo Letrix">
-    <div class="banner-icon">📱</div>
-    <div class="banner-copy">
-      <strong>Baixar o aplicativo Letrix</strong>
-      <span>Experimente toda a diversão offline e em qualquer lugar.</span>
-    </div>
-    <button class="banner-button btn-pwa-install" id="btn-pwa-install" title="Baixar e instalar o Letrix no celular ou computador">
-      Baixar Agora
+  <div class="floating-controls" id="floating-controls">
+    <button class="btn-som" id="btn-som" onclick="toggleMusica()" aria-label="Ligar ou desligar música" title="Ligar ou desligar música">
+      🔇
+    </button>
+    <button class="btn-pwa-mini" id="btn-pwa-mini" onclick="instalarPWA()" aria-label="Baixar o aplicativo Letrix" title="Baixar o aplicativo Letrix" hidden>
+      📲
     </button>
   </div>
-
-  <button class="btn-som" id="btn-som" onclick="toggleMusica()" aria-label="Ligar ou desligar música">
-    🔇
-  </button>
 
   <!-- Configuração Global da API, Gerenciador de Áudio, Banco Offline e PWA -->
   <script src="js/config.js"></script>

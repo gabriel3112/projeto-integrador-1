@@ -5,7 +5,7 @@
  * permitindo o funcionamento 100% offline e instalação nativa da aplicação.
  */
 
-const CACHE_NAME = 'letrix-pwa-v10';
+const CACHE_NAME = 'letrix-pwa-v11';
 
 // Lista de arquivos estáticos a serem pré-cacheados na instalação
 const ASSETS_TO_CACHE = [

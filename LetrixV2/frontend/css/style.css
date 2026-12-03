@@ -225,7 +225,7 @@ body { font-family: 'Nunito', sans-serif; background: #FFF9EC; min-height: 100vh
   position: relative;
   background: rgba(255, 255, 255, 0.9);
   border-radius: 34px;
-  padding: 24px 18px 12px;
+  padding: 64px 18px 18px;
   box-shadow: var(--shadow-soft);
   min-height: 390px;
   display: flex;
@@ -239,6 +239,7 @@ body { font-family: 'Nunito', sans-serif; background: #FFF9EC; min-height: 100vh
   inset: 22px 22px auto auto;
   display: flex;
   gap: 10px;
+  z-index: 2;
 }
 
 .badge {
@@ -259,9 +260,15 @@ body { font-family: 'Nunito', sans-serif; background: #FFF9EC; min-height: 100vh
 .badge-green { background: #5ec8b0; }
 
 .mascot-img-large {
-  width: min(100%, 370px);
-  max-height: 330px;
+  width: auto;
+  height: auto;
+  max-width: min(100%, 300px);
+  max-height: 300px;
+  display: block;
   object-fit: contain;
+  border-radius: 22px;
+  position: relative;
+  z-index: 1;
   filter: drop-shadow(0 20px 26px rgba(43, 56, 90, 0.15));
 }
 
@@ -369,63 +376,53 @@ body { font-family: 'Nunito', sans-serif; background: #FFF9EC; min-height: 100vh
   box-shadow: 0 12px 20px rgba(30, 36, 66, 0.12);
 }
 
-.app-banner {
+.floating-controls {
   position: fixed;
-  left: 50%;
-  bottom: 18px;
-  transform: translateX(-50%);
-  width: min(760px, calc(100% - 26px));
-  background: rgba(255, 255, 255, 0.9);
-  border: 1px solid rgba(108, 92, 231, 0.12);
-  border-radius: 22px;
-  box-shadow: 0 20px 48px rgba(50, 55, 99, 0.12);
-  padding: 16px 18px;
+  bottom: 20px;
+  right: 20px;
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 16px;
-  z-index: 30;
+  gap: 12px;
+  z-index: 9999;
+  transition: bottom 0.3s ease;
 }
 
-.banner-icon {
-  width: 56px;
-  height: 56px;
-  border-radius: 18px;
-  background: linear-gradient(135deg, #f4ebff, #e8f4ff);
+.floating-controls .btn-som {
+  position: static;
+  bottom: auto;
+  right: auto;
+  z-index: auto;
+}
+
+.btn-pwa-mini {
+  width: 60px;
+  height: 60px;
+  background: linear-gradient(135deg, var(--purple), #8f7dff);
+  color: white;
+  border: none;
+  border-radius: 50%;
+  font-size: 25px;
+  cursor: pointer;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 2rem;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  animation: pop-in 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
 }
 
-.banner-copy {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  gap: 4px;
+.btn-pwa-mini[hidden] {
+  display: none;
 }
 
-.banner-copy strong {
-  font-family: 'Fredoka One', cursive;
-  color: var(--navy);
-  font-size: 1.15rem;
+.btn-pwa-mini:hover {
+  transform: scale(1.1);
+  box-shadow: 0 6px 16px rgba(108, 92, 231, 0.45);
 }
 
-.banner-copy span {
-  color: #4f5f7b;
-  font-size: 0.9rem;
-  font-weight: 700;
-}
-
-.banner-button {
-  border: none;
-  border-radius: 14px;
-  padding: 0.9rem 1.3rem;
-  background: linear-gradient(135deg, var(--purple), #8f7dff);
-  color: #fff;
-  font-family: 'Fredoka One', cursive;
-  font-size: 1rem;
-  cursor: pointer;
-  box-shadow: 0 12px 22px rgba(108, 92, 231, 0.24);
+.btn-pwa-mini:active {
+  transform: scale(0.95);
 }
 
 .bg-bubbles { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; }
@@ -461,7 +458,6 @@ body { font-family: 'Nunito', sans-serif; background: #FFF9EC; min-height: 100vh
 @keyframes fade-up { from { transform: translateY(16px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
 
 .game-preview { background: white; border-radius: 28px; padding: 16px; width: 100%; max-width: 360px; box-shadow: 0 8px 40px rgba(0,0,0,0.10); animation: fade-up 0.8s 0.6s ease both; margin-bottom: 24px; text-align: center; display: flex; align-items: center; justify-content: center; overflow: hidden; }
-.mascot-img-large { width: 100%; max-height: 220px; object-fit: contain; border-radius: 18px; }
 
 /* Container dos botões principal */
 .cta-area {
@@ -616,6 +612,10 @@ body { font-family: 'Nunito', sans-serif; background: #FFF9EC; min-height: 100vh
     cursor: pointer;
     box-shadow: 0 4px 10px rgba(0,0,0,0.2);
     z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, bottom 0.3s ease;
 }
 
 .btn-play:hover { transform: scale(1.05); }
@@ -737,7 +737,19 @@ body { font-family: 'Nunito', sans-serif; background: #FFF9EC; min-height: 100vh
   }
 
   .mascot-frame {
+    padding: 64px 18px 18px;
     min-height: 280px;
+  }
+
+  .mascot-badges {
+    z-index: 2;
+  }
+
+  .mascot-img-large {
+    width: auto;
+    max-width: 100%;
+    max-height: 220px;
+    border-radius: 20px;
   }
 }
 
@@ -768,31 +780,51 @@ body { font-family: 'Nunito', sans-serif; background: #FFF9EC; min-height: 100vh
   }
 
   .mascot-frame {
-    padding-inline: 12px;
+    padding: 56px 12px 16px;
     min-height: 230px;
   }
 
-  .app-banner {
-    flex-wrap: wrap;
-    justify-content: center;
-    text-align: center;
-    padding: 14px 12px;
+  .mascot-badges {
+    inset: 14px 14px auto auto;
+    gap: 8px;
+    z-index: 2;
   }
 
-  .banner-copy {
-    width: 100%;
-    align-items: center;
+  .badge {
+    width: 34px;
+    height: 34px;
+    font-size: 1.1rem;
+    border-radius: 12px;
   }
 
-  .banner-button {
-    width: 100%;
+  .mascot-img-large {
+    width: auto;
+    max-width: 100%;
+    max-height: 180px;
+    border-radius: 20px;
+  }
+
+  .floating-controls {
+    bottom: 18px;
+    right: 14px;
+    gap: 10px;
+  }
+
+  .btn-som,
+  .btn-pwa-mini {
+    width: 54px;
+    height: 54px;
+    font-size: 22px;
   }
 
   .btn-som {
-    bottom: 144px;
+    bottom: 18px;
     right: 14px;
-    width: 54px;
-    height: 54px;
+  }
+
+  body.pwa-banner-open .floating-controls,
+  body.pwa-banner-open > .btn-som {
+    bottom: var(--pwa-banner-offset, 156px);
   }
 }
 
@@ -849,39 +881,42 @@ body { font-family: 'Nunito', sans-serif; background: #FFF9EC; min-height: 100vh
 /* Banner inferior de instalação */
 .pwa-bottom-banner {
   position: fixed;
-  bottom: -120px;
+  bottom: -160px;
   left: 50%;
   transform: translateX(-50%);
-  width: 92%;
-  max-width: 600px;
-  background: white;
-  border-radius: 20px;
-  padding: 14px 20px;
-  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.18);
-  border: 2px solid #a29bfe;
+  width: min(620px, calc(100% - 200px));
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(12px);
+  border-radius: 22px;
+  padding: 14px 18px;
+  box-shadow: 0 20px 48px rgba(50, 55, 99, 0.16);
+  border: 1.5px solid rgba(108, 92, 231, 0.18);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 14px;
   z-index: 9998;
   transition: bottom 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
 }
 
 .pwa-bottom-banner.visible {
-  bottom: 24px;
+  bottom: 20px;
 }
 
 .pwa-banner-content {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 14px;
+  min-width: 0;
 }
 
 .pwa-banner-icon {
-  font-size: 32px;
-  background: #ede9fe;
-  border-radius: 14px;
-  padding: 8px;
+  width: 52px;
+  height: 52px;
+  flex-shrink: 0;
+  font-size: 28px;
+  background: linear-gradient(135deg, #f4ebff, #e8f4ff);
+  border-radius: 16px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -889,61 +924,67 @@ body { font-family: 'Nunito', sans-serif; background: #FFF9EC; min-height: 100vh
 
 .pwa-banner-text strong {
   display: block;
-  font-size: 15px;
-  color: #2d3436;
+  font-size: 1.05rem;
+  color: var(--navy);
   font-family: 'Fredoka One', cursive;
   margin-bottom: 2px;
 }
 
 .pwa-banner-text p {
-  font-size: 12px;
-  color: #636e72;
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: #4f5f7b;
   margin: 0;
-  line-height: 1.3;
+  line-height: 1.35;
 }
 
 .pwa-banner-actions {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   flex-shrink: 0;
 }
 
 .pwa-banner-btn-install {
   font-family: 'Fredoka One', cursive;
-  padding: 10px 18px;
-  background: linear-gradient(135deg, #6c5ce7, #a29bfe);
+  padding: 11px 18px;
+  background: linear-gradient(135deg, var(--purple), #8f7dff);
   color: white;
   border: none;
-  border-radius: 12px;
-  font-size: 14px;
+  border-radius: 14px;
+  font-size: 0.95rem;
   cursor: pointer;
-  box-shadow: 0 4px 12px rgba(108, 92, 231, 0.3);
-  transition: transform 0.2s;
+  box-shadow: 0 8px 18px rgba(108, 92, 231, 0.28);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  white-space: nowrap;
 }
 
 .pwa-banner-btn-install:hover {
-  transform: scale(1.05);
+  transform: scale(1.04);
+  box-shadow: 0 10px 22px rgba(108, 92, 231, 0.38);
 }
 
 .pwa-banner-btn-close {
   background: #f1f2f6;
   border: none;
   border-radius: 50%;
-  width: 32px;
-  height: 32px;
-  font-size: 18px;
+  width: 34px;
+  height: 34px;
+  font-size: 20px;
+  line-height: 1;
   color: #747d8c;
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: all 0.2s;
+  flex-shrink: 0;
+  transition: all 0.2s ease;
 }
 
 .pwa-banner-btn-close:hover {
   background: #dfe4ea;
   color: #2f3542;
+  transform: scale(1.06);
 }
 
 /* Modal de instruções para download */
@@ -1135,19 +1176,34 @@ body { font-family: 'Nunito', sans-serif; background: #FFF9EC; min-height: 100vh
   opacity: 1;
 }
 
-@media (max-width: 600px) {
+@media (max-width: 840px) and (min-width: 641px) {
   .pwa-bottom-banner {
+    left: 20px;
+    transform: none;
+    width: calc(100% - 116px);
+  }
+}
+
+@media (max-width: 640px) {
+  .pwa-bottom-banner {
+    left: 50%;
+    transform: translateX(-50%);
+    width: calc(100% - 24px);
     flex-direction: column;
     align-items: stretch;
-    text-align: center;
     padding: 14px;
+    gap: 12px;
+  }
+  .pwa-bottom-banner.visible {
+    bottom: 14px;
   }
   .pwa-banner-content {
-    flex-direction: column;
+    flex-direction: row;
+    text-align: left;
   }
   .pwa-banner-actions {
-    justify-content: center;
-    margin-top: 6px;
+    width: 100%;
+    justify-content: space-between;
   }
   .pwa-banner-btn-install {
     flex: 1;

@@ -56,6 +56,7 @@
     deferredPrompt = null;
     atualizarBotoesInstalacao(false, true);
     ocultarBanner();
+    atualizarBotaoMini(false);
     mostrarNotificacaoToast('🎉 Parabéns! O Letrix foi instalado no seu dispositivo.');
   });
 
@@ -213,53 +214,95 @@
     document.body.appendChild(div.firstElementChild);
   }
 
-  // 8. Banner de rodapé inteligente
-  function verificarExibicaoBanner() {
-    if (isStandalone) return;
-    if (sessionStorage.getItem('letrix_pwa_banner_dismissed') === 'true') return;
+  // 8. Banner de rodapé inteligente e botão minimizado abaixo do volume
+  function atualizarBotaoMini(visivel) {
+    const miniBtn = document.getElementById('btn-pwa-mini');
+    if (!miniBtn) return;
+    miniBtn.hidden = !visivel || isStandalone;
+  }
 
-    // Se já estiver na página index.html, cria o banner se não existir
+  function atualizarOffsetBanner() {
+    const banner = document.getElementById('pwa-bottom-banner');
+    if (banner && banner.classList.contains('visible')) {
+      const offset = banner.offsetHeight + 28;
+      document.documentElement.style.setProperty('--pwa-banner-offset', `${offset}px`);
+    } else {
+      document.documentElement.style.removeProperty('--pwa-banner-offset');
+    }
+  }
+
+  window.addEventListener('resize', atualizarOffsetBanner);
+
+  function verificarExibicaoBanner() {
+    if (isStandalone) {
+      atualizarBotaoMini(false);
+      return;
+    }
+    if (sessionStorage.getItem('letrix_pwa_banner_dismissed') === 'true') {
+      atualizarBotaoMini(true);
+      return;
+    }
+
+    // Cria o banner único de instalação se ainda não existir
     if (!document.getElementById('pwa-bottom-banner')) {
       criarBannerInstalacao();
     }
   }
 
   function criarBannerInstalacao() {
+    atualizarBotaoMini(false);
+
     const banner = document.createElement('div');
     banner.id = 'pwa-bottom-banner';
     banner.className = 'pwa-bottom-banner';
+    banner.setAttribute('role', 'region');
+    banner.setAttribute('aria-label', 'Baixar o aplicativo Letrix');
     banner.innerHTML = `
       <div class="pwa-banner-content">
-        <span class="pwa-banner-icon">📲</span>
+        <span class="pwa-banner-icon" aria-hidden="true">📱</span>
         <div class="pwa-banner-text">
           <strong>Baixar o aplicativo Letrix</strong>
-          <p>Jogue sem internet, com acesso rápido direto da sua tela inicial!</p>
+          <p>Experimente toda a diversão offline e em qualquer lugar.</p>
         </div>
       </div>
       <div class="pwa-banner-actions">
         <button class="pwa-banner-btn-install" onclick="instalarPWA()">Baixar Agora</button>
-        <button class="pwa-banner-btn-close" onclick="fecharBannerPWA()" title="Depois">&times;</button>
+        <button class="pwa-banner-btn-close" onclick="fecharBannerPWA()" aria-label="Fechar aviso de download" title="Fechar">&times;</button>
       </div>
     `;
     document.body.appendChild(banner);
 
     // Animação de entrada
-    setTimeout(() => {
-      banner.classList.add('visible');
-    }, 600);
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        if (!banner.parentNode) return;
+        banner.classList.add('visible');
+        document.body.classList.add('pwa-banner-open');
+        atualizarOffsetBanner();
+      });
+    });
   }
 
   window.fecharBannerPWA = function () {
     const banner = document.getElementById('pwa-bottom-banner');
+    sessionStorage.setItem('letrix_pwa_banner_dismissed', 'true');
+    document.body.classList.remove('pwa-banner-open');
+    document.documentElement.style.removeProperty('--pwa-banner-offset');
+
     if (banner) {
       banner.classList.remove('visible');
-      setTimeout(() => banner.remove(), 400);
+      setTimeout(() => {
+        if (banner.parentNode) banner.remove();
+      }, 350);
     }
-    sessionStorage.setItem('letrix_pwa_banner_dismissed', 'true');
+
+    atualizarBotaoMini(true);
   };
 
   function ocultarBanner() {
     const banner = document.getElementById('pwa-bottom-banner');
+    document.body.classList.remove('pwa-banner-open');
+    document.documentElement.style.removeProperty('--pwa-banner-offset');
     if (banner) banner.remove();
   }
 
@@ -276,11 +319,15 @@
       });
     });
 
-    // Se não estiver em modo standalone e não for dispensado, exibe o banner após 2.5s
-    if (!isStandalone && sessionStorage.getItem('letrix_pwa_banner_dismissed') !== 'true') {
+    if (isStandalone) {
+      atualizarBotaoMini(false);
+    } else if (sessionStorage.getItem('letrix_pwa_banner_dismissed') === 'true') {
+      atualizarBotaoMini(true);
+    } else {
+      atualizarBotaoMini(false);
       setTimeout(() => {
         verificarExibicaoBanner();
-      }, 2500);
+      }, 600);
     }
   });
 
